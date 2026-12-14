@@ -25,7 +25,11 @@ if [ "$is_main" = true ]; then
   export DEPLOYING_PAGES=true
   # Unset Git environment variables so gh-pages operates safely in its cache
   unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY
-  npm run deploy
+  if [ "$OS" = "Windows_NT" ] || [ -n "$WINDIR" ]; then
+    npm.cmd run deploy
+  else
+    npm run deploy
+  fi
   deploy_status=$?
   if [ $deploy_status -ne 0 ]; then
     echo "--- GitHub Pages deployment failed ($deploy_status). Aborting git push. ---"
