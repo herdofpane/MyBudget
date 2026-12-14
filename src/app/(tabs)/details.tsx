@@ -10,6 +10,7 @@ import { NavigationHeader } from '@/components/navigation-header';
 import { AppDialog } from '@/components/confirm-dialog';
 import { DetailsSkeleton } from '@/components/ui/loading-state';
 import { formatEuro } from '@/constants/formatters';
+import { useResponsive } from '@/hooks/use-responsive';
 
 import {
   useDetailsSimulation,
@@ -19,6 +20,7 @@ import {
 } from '@/features/simulation';
 
 export default function DetailsScreen() {
+  const { tabBarBottomClearance } = useResponsive();
   const {
     budget,
     totalFixedExpenses,
@@ -46,6 +48,8 @@ export default function DetailsScreen() {
     currentEpargne,
     currentChecking,
     currentBaseResteAVivre,
+    currentProfile,
+    setSavingsProfile,
     handleApplyBudget,
     executeReset,
   } = useDetailsSimulation();
@@ -79,7 +83,8 @@ export default function DetailsScreen() {
         <ScrollView
           bounces={true}
           showsVerticalScrollIndicator={false}
-          contentContainerClassName="pb-[120px] w-full max-w-[800px] self-center">
+          contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
+          contentContainerClassName="w-full max-w-[800px] self-center">
           <View className="px-3.5 sm:px-6 pt-2 gap-3">
             {/* 1. SÉLECTEUR D'ONGLET : MENSUELLE vs REVENU PONCTUEL */}
             <SimulationTabs
@@ -97,6 +102,7 @@ export default function DetailsScreen() {
               currentEpargne={currentEpargne}
               currentNecessary={currentNecessary}
               currentBaseResteAVivre={currentBaseResteAVivre}
+              savingsProfile={currentProfile}
             />
 
             {/* 3. ZONE POUR MODIFIER LE CALCUL (CHAMPS INTERACTIFS) */}
@@ -109,6 +115,7 @@ export default function DetailsScreen() {
               monthlyNecessaryInput={monthlyNecessaryInput}
               oneTimeAmountInput={oneTimeAmountInput}
               oneTimeNecessaryInput={oneTimeNecessaryInput}
+              savingsProfile={currentProfile}
               isSaving={isSaving}
               onReset={() => setShowResetDialog(true)}
               onNavigateHome={() => router.push('/')}
@@ -118,6 +125,7 @@ export default function DetailsScreen() {
               onResetMonthlyNecessaryToDefault={resetMonthlyNecessaryToDefault}
               onChangeOneTimeAmount={setOverrideOneTimeAmount}
               onChangeOneTimeNecessary={setOverrideOneTimeNecessary}
+              onChangeSavingsProfile={setSavingsProfile}
               onApplyBudget={handleApplyBudget}
             />
           </View>

@@ -5,6 +5,7 @@ import {
   FixedExpenseItem,
   VariableCategory,
   ExpenseRecord,
+  SavingsProfile,
 } from '@/types';
 import {
   DEFAULT_BUDGET,
@@ -101,6 +102,11 @@ class BudgetStorageService {
         parsed.budget?.isCustomTargetNecessary === true &&
         parsed.budget?.targetNecessary !== 123;
 
+      const validProfiles: readonly SavingsProfile[] = ['comfort', 'balanced', 'ambitious'];
+      const savingsProfile: SavingsProfile = validProfiles.includes(parsed.budget?.savingsProfile)
+        ? parsed.budget.savingsProfile
+        : 'balanced';
+
       const budget: BudgetData = parsed.budget
         ? {
             ...DEFAULT_BUDGET,
@@ -114,6 +120,7 @@ class BudgetStorageService {
                 ? 0
                 : (parsed.budget.targetNecessary ?? 0),
             isCustomTargetNecessary,
+            savingsProfile,
             oneTimeIncome: parsed.budget.oneTimeIncome ?? DEFAULT_BUDGET.oneTimeIncome,
           }
         : DEFAULT_BUDGET;

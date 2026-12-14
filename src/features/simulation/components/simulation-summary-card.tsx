@@ -5,6 +5,8 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { colors } from '@/theme/colors';
 import { formatEuro, formatEuroRound, formatPercent } from '@/constants/formatters';
+import { DEFAULT_SAVINGS_PROFILE, SAVINGS_PROFILES } from '@/constants/breakdown';
+import { SavingsProfile } from '@/types';
 
 interface SimulationSummaryCardProps {
   isMonthly: boolean;
@@ -15,6 +17,7 @@ interface SimulationSummaryCardProps {
   currentEpargne: number;
   currentNecessary: number;
   currentBaseResteAVivre: number;
+  savingsProfile?: SavingsProfile;
 }
 
 export function SimulationSummaryCard({
@@ -26,11 +29,19 @@ export function SimulationSummaryCard({
   currentEpargne,
   currentNecessary,
   currentBaseResteAVivre,
+  savingsProfile = DEFAULT_SAVINGS_PROFILE,
 }: SimulationSummaryCardProps) {
+  const profileConfig = SAVINGS_PROFILES[savingsProfile] ?? SAVINGS_PROFILES.balanced;
+  const formulaLabel =
+    currentNecessary <= 0
+      ? `${Math.round(profileConfig.zeroNecessaryRate * 100)}% épargne (${profileConfig.label})`
+      : savingsProfile === 'balanced'
+      ? `√(${formatEuroRound(currentBaseResteAVivre)} × ${formatEuroRound(currentNecessary)})`
+      : `${profileConfig.label} • R^${Math.round((1 - profileConfig.exponent) * 100)}% × N^${Math.round(profileConfig.exponent * 100)}%`;
   return (
     <Card className="bg-card rounded-2xl p-3 sm:p-3.5 border border-border shadow-xs gap-2">
       {/* EN-TÊTE DU BILAN */}
-      <View className="flex-row items-center justify-between">
+      <View className="flex-row items-center justify-between flex-wrap gap-1.5">
         <View className="flex-row items-center gap-1.5">
           <View className="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-200 items-center justify-center">
             <Ionicons name="bar-chart-outline" size={13} color={colors.accent} />
@@ -52,7 +63,7 @@ export function SimulationSummaryCard({
       {/* RÉSULTATS CLÉS (COMPTE COURANT | ÉPARGNE) */}
       <View className="flex-row gap-2">
         {/* Pilier 1 : Compte Courant */}
-        <View className="flex-1 rounded-xl p-2.5 border border-emerald-200/90 bg-emerald-50/70 justify-between gap-1">
+        <View className="flex-1 min-w-0 rounded-xl p-2.5 border border-emerald-200/90 bg-emerald-50/70 justify-between gap-1">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-1">
               <Ionicons name="card-outline" size={11} color={colors.accentDark} />
@@ -76,7 +87,7 @@ export function SimulationSummaryCard({
         </View>
 
         {/* Pilier 2 : Épargne */}
-        <View className="flex-1 rounded-xl p-2.5 border border-indigo-200/90 bg-indigo-50/70 justify-between gap-1">
+        <View className="flex-1 min-w-0 rounded-xl p-2.5 border border-indigo-200/90 bg-indigo-50/70 justify-between gap-1">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-center gap-1">
               <Ionicons name="sparkles-outline" size={11} color={colors.lavender} />
@@ -103,7 +114,7 @@ export function SimulationSummaryCard({
       </View>
 
       {/* Pilier 3 : Seuil Nécessaire & Formule condensée */}
-      <View className="flex-row items-center justify-between rounded-xl px-2.5 py-1.5 border border-slate-200/80 bg-slate-50">
+      <View className="flex-row items-center justify-between flex-wrap gap-1.5 rounded-xl px-2.5 py-1.5 border border-slate-200/80 bg-slate-50">
         <View className="flex-row items-center gap-1.5">
           <Ionicons name="cart-outline" size={13} color="#D97706" />
           <Text className="text-[11px] font-bold text-foreground">Total Nécessaire :</Text>
@@ -112,7 +123,7 @@ export function SimulationSummaryCard({
           </Text>
         </View>
         <Text className="text-[10px] text-muted-foreground font-semibold">
-          √({formatEuroRound(currentBaseResteAVivre)} × {formatEuroRound(currentNecessary)})
+          {formulaLabel}
         </Text>
       </View>
     </Card>

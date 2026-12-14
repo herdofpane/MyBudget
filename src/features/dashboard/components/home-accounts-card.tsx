@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
@@ -23,11 +23,14 @@ export function HomeAccountsCard({
   onPressChecking,
   onPressEpargne,
 }: HomeAccountsCardProps) {
+  const { width } = useWindowDimensions();
+  const isUltraCompact = width < 350;
   const isCheckingMasked = checkingFormatted.includes('•');
   const isEpargneMasked = epargneFormatted.includes('•');
+  const cardWrapperClass = isUltraCompact ? 'w-full min-w-0' : 'flex-1 min-w-0';
 
   return (
-    <View className="flex-row gap-2.5">
+    <View className={isUltraCompact ? 'flex-col gap-2' : 'flex-row gap-2.5'}>
       {/* 1. COMPTE COURANT */}
       <TouchableOpacity
         activeOpacity={onPressChecking ? 0.6 : 1}
@@ -35,8 +38,8 @@ export function HomeAccountsCard({
         accessibilityRole={onPressChecking ? 'button' : 'none'}
         accessibilityLabel="Consulter vos charges variables et compte courant"
         accessibilityHint="Navigue vers la gestion des charges variables et du compte courant"
-        className="flex-1">
-        <Card className="bg-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 border border-slate-200/90 shadow-sm justify-between gap-1 active:bg-slate-50/90">
+        className={cardWrapperClass}>
+        <Card className="bg-card rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-slate-200/90 shadow-sm justify-between gap-1 active:bg-slate-50/90">
           <View className="flex-row items-center justify-between">
             <Badge variant="outline" className="border-emerald-300/80 bg-emerald-50 px-2 py-0.5 rounded-full flex-row items-center gap-1">
               <View className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -60,8 +63,10 @@ export function HomeAccountsCard({
             )}
           </View>
 
-          <View className="pt-1 border-t border-slate-100 flex-row items-center justify-between min-h-[18px]">
-            <Text className="text-[11px] font-bold text-slate-700">Vie courante</Text>
+          <View className="pt-1 border-t border-slate-100 flex-row items-center justify-between min-h-[18px] gap-1">
+            <Text className="text-[11px] font-bold text-slate-700 flex-1" numberOfLines={1}>
+              Vie courante
+            </Text>
             <Ionicons name="chevron-forward" size={12} color={colors.textMuted} />
           </View>
         </Card>
@@ -74,8 +79,8 @@ export function HomeAccountsCard({
         accessibilityRole={onPressEpargne ? 'button' : 'none'}
         accessibilityLabel="Consulter votre plan d'épargne et simulation"
         accessibilityHint="Navigue vers les détails de calcul et la répartition de l'épargne"
-        className="flex-1">
-        <Card className="bg-card rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 border border-slate-200/90 shadow-sm justify-between gap-1 active:bg-slate-50/90">
+        className={cardWrapperClass}>
+        <Card className="bg-card rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-slate-200/90 shadow-sm justify-between gap-1 active:bg-slate-50/90">
           <View className="flex-row items-center justify-between">
             <Badge variant="outline" className="border-indigo-300/80 bg-indigo-50 px-2 py-0.5 rounded-full flex-row items-center gap-1">
               <View className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
@@ -99,8 +104,10 @@ export function HomeAccountsCard({
             )}
           </View>
 
-          <View className="pt-1 border-t border-slate-100 flex-row items-center justify-between min-h-[18px]">
-            <Text className="text-[11px] font-bold text-slate-700">Épargne mensuelle</Text>
+          <View className="pt-1 border-t border-slate-100 flex-row items-center justify-between min-h-[18px] gap-1">
+            <Text className="text-[11px] font-bold text-slate-700 flex-1" numberOfLines={1}>
+              Épargne mensuelle
+            </Text>
             <Ionicons name="chevron-forward" size={12} color={colors.textMuted} />
           </View>
         </Card>

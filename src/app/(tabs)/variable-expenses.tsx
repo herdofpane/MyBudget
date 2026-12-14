@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { ListSkeleton } from '@/components/ui/loading-state';
 import { Text } from '@/components/ui/text';
 import { formatEuro, formatEuroRound, formatPercent } from '@/constants/formatters';
+import { useResponsive } from '@/hooks/use-responsive';
 
 import {
   useVariableExpenses,
@@ -18,6 +19,7 @@ import {
 } from '@/features/variable-expenses';
 
 export default function VariableExpensesScreen() {
+  const { tabBarBottomClearance } = useResponsive();
   const {
     variableCategories,
     totalEstimatedVariable,
@@ -80,12 +82,13 @@ export default function VariableExpensesScreen() {
         <ScrollView
           bounces={true}
           showsVerticalScrollIndicator={false}
-          contentContainerClassName="pb-[120px] w-full max-w-[800px] self-center px-3.5 sm:px-6 pt-2">
+          contentContainerStyle={{ paddingBottom: tabBarBottomClearance }}
+          contentContainerClassName="w-full max-w-[800px] self-center px-3.5 sm:px-6 pt-2">
           {/* CARTE UNIQUE UNIFIÉE DU TABLEAU (APPLE HIG INSET GROUPED) */}
           <View className="bg-card rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
             {/* 1. LIGNE DU TOTAL DES CHARGES VARIABLES ET STATS */}
-            <View className="flex-row justify-between items-center px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-slate-100 bg-card">
-              <View className="flex-1 min-w-[130px]">
+            <View className="flex-row flex-wrap justify-between items-center gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-slate-100 bg-card">
+              <View className="flex-1 min-w-0">
                 <View className="flex-row items-center gap-1.5 flex-wrap">
                   <Text className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     TOTAL CHARGES VARIABLES
@@ -96,7 +99,7 @@ export default function VariableExpensesScreen() {
                     </Text>
                   </Badge>
                 </View>
-                <View className="flex-row items-baseline gap-1.5 mt-0.5">
+                <View className="flex-row items-baseline flex-wrap gap-x-1.5 gap-y-0.5 mt-0.5">
                   <Text className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" numberOfLines={1}>
                     {formatEuroRound(totalEstimatedVariable)}
                   </Text>
@@ -107,7 +110,7 @@ export default function VariableExpensesScreen() {
               </View>
 
               {/* STATISTIQUES COMPACTES (MOYENNE & REVENUS) */}
-              <View className="flex-row items-center bg-slate-100/80 rounded-xl px-2.5 py-1.5 border border-slate-200/70 gap-2.5">
+              <View className="shrink-0 flex-row items-center bg-slate-100/80 rounded-xl px-2.5 py-1.5 border border-slate-200/70 gap-2.5">
                 <View className="items-center">
                   <Text className="text-[8px] sm:text-[9px] text-slate-500 font-semibold uppercase">Moyenne</Text>
                   <Text className="text-[11px] sm:text-xs font-black text-slate-900">

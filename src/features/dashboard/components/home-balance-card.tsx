@@ -62,8 +62,8 @@ export function HomeBalanceCard({
       </View>
 
       {/* 2. MONTANT HÉROÏQUE COMPACT (ARRONDI + PRÉCIS ALIGNÉS) */}
-      <View className="flex-row items-baseline justify-between gap-2">
-        <Text className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" numberOfLines={1}>
+      <View className="flex-row items-baseline justify-between flex-wrap gap-x-2 gap-y-0.5 min-w-0">
+        <Text className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight min-w-0" numberOfLines={1}>
           {resteAVivreRoundFormatted || resteAVivreFormatted}
         </Text>
         {!isMasked && resteAVivreFormatted && (
@@ -97,7 +97,7 @@ export function HomeBalanceCard({
             )}
           </View>
 
-          <View className="flex-row justify-between items-center px-0.5">
+          <View className="flex-row justify-between items-center flex-wrap gap-x-2 gap-y-0.5 px-0.5 min-w-0">
             <View className="flex-row items-center gap-1">
               <View className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
               <Text className="text-[9px] text-slate-500 font-semibold">
@@ -128,9 +128,11 @@ export function HomeBalanceCard({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel="Consulter et ajuster vos charges fixes"
-          className="flex-1 min-h-[32px] flex-row items-center justify-center gap-1.5 py-1 px-2 rounded-xl bg-slate-100/80 border border-slate-200/80 active:bg-slate-200/70">
+          className="flex-1 min-w-0 min-h-[40px] flex-row items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-slate-100/80 border border-slate-200/80 active:bg-slate-200/70">
           <Ionicons name="calendar-outline" size={13} color={colors.lavender} />
-          <Text className="text-[11px] sm:text-xs font-bold text-slate-800">Charges Fixes</Text>
+          <Text className="text-[11px] sm:text-xs font-bold text-slate-800" numberOfLines={1}>
+            Charges Fixes
+          </Text>
           <Ionicons name="chevron-forward" size={11} color={colors.textMuted} />
         </TouchableOpacity>
 
@@ -140,7 +142,7 @@ export function HomeBalanceCard({
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           accessibilityRole="button"
           accessibilityLabel="Ouvrir le détail des calculs et la simulation"
-          className="flex-1 min-h-[32px] flex-row items-center justify-center gap-1.5 py-1 px-2 rounded-xl bg-emerald-50 border border-emerald-200/80 active:bg-emerald-100/80">
+          className="flex-1 min-w-0 min-h-[40px] flex-row items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-emerald-50 border border-emerald-200/80 active:bg-emerald-100/80">
           <Ionicons name="bar-chart-outline" size={13} color={colors.accentDark} />
           <Text className="text-[11px] sm:text-xs font-bold text-accentDark" numberOfLines={1}>
             Détails du calcul

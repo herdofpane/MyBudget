@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
 import { useBudget } from '@/hooks/use-budget';
 import { formatEuro } from '@/constants/formatters';
-import { computeSavings } from '@/constants/breakdown';
+import { computeSavings, DEFAULT_SAVINGS_PROFILE } from '@/constants/breakdown';
+import { SavingsProfile } from '@/types';
 
 export interface DetailsFeedbackDialogState {
   visible: boolean;
@@ -47,9 +48,13 @@ export function useDetailsSimulation() {
       : defaultMonthlyNecessary;
 
   const [overrideMonthlyNecessary, setOverrideMonthlyNecessary] = useState<string | null>(null);
+  const [overrideProfile, setOverrideProfile] = useState<SavingsProfile | null>(null);
 
   const [overrideOneTimeAmount, setOverrideOneTimeAmount] = useState<string | null>(null);
   const [overrideOneTimeNecessary, setOverrideOneTimeNecessary] = useState<string | null>(null);
+
+  const currentProfile: SavingsProfile =
+    overrideProfile ?? budget.savingsProfile ?? DEFAULT_SAVINGS_PROFILE;
 
   const monthlyNecessaryInput =
     overrideMonthlyNecessary !== null
@@ -77,9 +82,9 @@ export function useDetailsSimulation() {
 
   // Reste à vivre = Revenu mensuel (Accueil) - Charges fixes (Total page Charges Fixes)
   const monthlyResteAVivre = Math.round((parsedMonthlyIncome - parsedMonthlyFixed) * 100) / 100;
-  // Épargne calculée : Reste à vivre - √(Reste à vivre × Nécessaire)
-  const monthlyEpargne = computeSavings(monthlyResteAVivre, parsedMonthlyNecessary);
-  // Compte courant calculé : Reste à vivre - Épargne = √(Reste à vivre × Nécessaire)
+  // Épargne calculée selon le profil d'allocation choisi
+  const monthlyEpargne = computeSavings(monthlyResteAVivre, parsedMonthlyNecessary, currentProfile);
+  // Compte courant calculé : Reste à vivre - Épargne
   const monthlyChecking = Math.max(0, Math.round((monthlyResteAVivre - monthlyEpargne) * 100) / 100);
 
   // Réinitialiser la saisie locale sur le montant des charges variables par défaut
@@ -91,8 +96,8 @@ export function useDetailsSimulation() {
   const parsedOneTimeAmount = Math.max(0, parseFloat(oneTimeAmountInput.replace(',', '.')) || 0);
   const parsedOneTimeNecessary = Math.max(0, parseFloat(oneTimeNecessaryInput.replace(',', '.')) || 0);
 
-  // Épargne ponctuelle : Montant ponctuel - √(Montant ponctuel × Nécessaire)
-  const oneTimeEpargne = computeSavings(parsedOneTimeAmount, parsedOneTimeNecessary);
+  // Épargne ponctuelle selon le profil d'allocation choisi
+  const oneTimeEpargne = computeSavings(parsedOneTimeAmount, parsedOneTimeNecessary, currentProfile);
   // Compte courant ponctuel : Montant ponctuel - Épargne
   const oneTimeChecking = Math.max(0, Math.round((parsedOneTimeAmount - oneTimeEpargne) * 100) / 100);
 
@@ -116,6 +121,7 @@ export function useDetailsSimulation() {
           fixedExpenses: parsedMonthlyFixed,
           targetNecessary: parsedMonthlyNecessary,
           isCustomTargetNecessary: isCustom,
+          savingsProfile: currentProfile,
           savingsAccount: monthlyEpargne,
           checkingAccount: monthlyChecking,
         });
@@ -132,6 +138,7 @@ export function useDetailsSimulation() {
 
         await saveBudget({
           ...budget,
+          savingsProfile: currentProfile,
           oneTimeIncome: {
             amount: parsedOneTimeAmount,
             necessary: parsedOneTimeNecessary,
@@ -140,6 +147,7 @@ export function useDetailsSimulation() {
         });
       }
 
+      setOverrideProfile(null);
       if (isMonthly) {
         setOverrideMonthlyNecessary(null);
       } else {
@@ -167,6 +175,7 @@ export function useDetailsSimulation() {
     budget,
     parsedMonthlyIncome,
     parsedMonthlyFixed,
+    currentProfile,
     monthlyEpargne,
     monthlyChecking,
     parsedOneTimeAmount,
@@ -177,16 +186,23 @@ export function useDetailsSimulation() {
 
   // Exécution de la réinitialisation confirmée
   const executeReset = useCallback(async () => {
+    setOverrideProfile(null);
     if (isMonthly) {
       setOverrideMonthlyNecessary(null);
+      const defaultSavings = computeSavings(
+        monthlyResteAVivre,
+        defaultMonthlyNecessary,
+        DEFAULT_SAVINGS_PROFILE
+      );
       await saveBudget({
         ...budget,
         targetNecessary: defaultMonthlyNecessary,
         isCustomTargetNecessary: false,
-        savingsAccount: computeSavings(monthlyResteAVivre, defaultMonthlyNecessary),
+        savingsProfile: DEFAULT_SAVINGS_PROFILE,
+        savingsAccount: defaultSavings,
         checkingAccount: Math.max(
           0,
-          Math.round((monthlyResteAVivre - computeSavings(monthlyResteAVivre, defaultMonthlyNecessary)) * 100) / 100
+          Math.round((monthlyResteAVivre - defaultSavings) * 100) / 100
         ),
       });
     } else {
@@ -255,6 +271,8 @@ export function useDetailsSimulation() {
     currentEpargne,
     currentChecking,
     currentBaseResteAVivre,
+    currentProfile,
+    setSavingsProfile: setOverrideProfile,
     // Actions
     handleApplyBudget,
     executeReset,

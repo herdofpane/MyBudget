@@ -51,13 +51,17 @@ export function FixedExpenseRow({
           : 'bg-slate-50/40'
       }`}>
       {/* COLONNE 1 : SQUIRCLE D'ICÔNE & INTITULÉ DE LA CHARGE (APPLE HIG) */}
-      <View className="flex-1 flex-row items-center gap-3 pr-2">
+      <View className="flex-1 min-w-0 flex-row items-center gap-2.5 sm:gap-3 pr-2">
         <View
           className="w-10 h-10 rounded-2xl justify-center items-center shrink-0 border border-black/[0.04] shadow-2xs"
           style={{ backgroundColor: cat.bg }}>
-          <Ionicons name={(item.icon || cat.icon) as any} size={18} color={cat.color} />
+          <Ionicons
+            name={(item.icon || cat.icon) as keyof typeof Ionicons.glyphMap}
+            size={18}
+            color={cat.color}
+          />
         </View>
-        <View className="flex-1">
+        <View className="flex-1 min-w-0">
           <View className="flex-row items-center gap-1.5 flex-wrap">
             <Text
               className={`text-xs sm:text-sm font-bold text-slate-800 ${
@@ -103,7 +107,10 @@ export function FixedExpenseRow({
             )}
           </View>
 
-          <Text className="text-[11px] font-semibold mt-0.5" style={{ color: cat.color }}>
+          <Text
+            className="text-[11px] font-semibold mt-0.5"
+            style={{ color: cat.color }}
+            numberOfLines={1}>
             {cat.label}
             {isCredit && !isExpired && ` • Reste ${creditInfo?.remainingMonths} mois`}
             {!isCredit && schedule.status === 'upcoming' && ` • Dès ${formatMonthYear(item.targetMonth || item.startMonth || '')}`}
@@ -145,7 +152,7 @@ export function FixedExpenseRow({
       </View>
 
       {/* COLONNE 3 : ACTIONS AVEC TOUCH TARGETS CONFORTABLES (APPLE HIG 44PT) */}
-      <View className="w-20 sm:w-24 flex-row items-center justify-end gap-1.5 shrink-0">
+      <View className="shrink-0 flex-row items-center justify-end gap-1 sm:gap-1.5">
         {isCredit && !isExpired && (
           <TouchableOpacity
             activeOpacity={0.6}

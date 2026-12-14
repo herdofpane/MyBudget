@@ -38,11 +38,12 @@ export function HomeHeader({
     : currentMonthYear;
 
   return (
-    <View className="bg-primary px-4 sm:px-6 pt-1.5 pb-2 rounded-b-2xl shadow-sm gap-1.5">
-      {/* 1. TOP BAR : BRANDING & ACTIONS (APPLE HIG NAVIGATION BAR) */}
-      <View className="flex-row justify-between items-center min-h-[34px]">
-        {/* Logo & App Title */}
-        <View className="flex-row items-center gap-2">
+    <View className="bg-primary px-4 sm:px-6 pt-1.5 pb-2.5 rounded-b-2xl shadow-sm w-full">
+      <View className="w-full max-w-[800px] self-center gap-1.5">
+        {/* 1. TOP BAR : BRANDING & ACTIONS (APPLE HIG NAVIGATION BAR) */}
+        <View className="flex-row justify-between items-center min-h-[34px]">
+          {/* Logo & App Title */}
+          <View className="flex-row items-center gap-2 min-w-0 flex-1 pr-2">
           <View className="w-8 h-8 rounded-xl bg-white/10 border border-white/15 items-center justify-center shadow-xs">
             <Ionicons name="wallet-outline" size={16} color={colors.accent} />
           </View>
@@ -99,7 +100,7 @@ export function HomeHeader({
         </TouchableOpacity>
 
         {/* Month Label & Dynamic Status Pills */}
-        <View className="flex-row items-center gap-1.5 flex-wrap justify-center">
+        <View className="flex-1 min-w-0 px-1 flex-row items-center gap-1.5 flex-wrap justify-center">
           <Text className="text-xs font-black text-white tracking-wider">
             {displayMonth}
           </Text>
@@ -158,6 +159,7 @@ export function HomeHeader({
           }`}>
           <Ionicons name="chevron-forward" size={15} color="#ffffff" />
         </TouchableOpacity>
+      </View>
       </View>
     </View>
   );

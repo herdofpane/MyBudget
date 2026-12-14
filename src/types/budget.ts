@@ -21,6 +21,8 @@ export interface OneTimeIncomeData {
   savings: number;      // Épargne calculée
 }
 
+export type SavingsProfile = 'comfort' | 'balanced' | 'ambitious';
+
 export interface BudgetData {
   income: number;             // Revenu mensuel net (par défaut : 0 €)
   fixedExpenses: number;      // Somme des charges fixes (ex : 0 €)
@@ -29,6 +31,7 @@ export interface BudgetData {
   targetNecessary?: number;   // Montant nécessaire / seuil survie (ex : charges variables ou personnalisé)
   isCustomTargetNecessary?: boolean; // Indique si le seuil nécessaire a été personnalisé par l'utilisateur
   targetFacultative?: number; // Montant plaisir / facultatif
+  savingsProfile?: SavingsProfile; // Profil de répartition d'épargne ('balanced' par défaut)
   oneTimeIncome?: OneTimeIncomeData;
 }
 

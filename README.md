@@ -30,7 +30,7 @@ Toutes les données sont stockées **localement et de façon sécurisée** sur v
 ## ✨ Fonctionnalités Clés
 
 ### 1. 🏠 Tableau de Bord Accueil (FinTrack) — Design Apple Human Interface Guidelines (HIG)
-- **Ergonomie Apple HIG & Navigation Bar** : En-tête bleu nuit signature intégrant une barre de navigation fluide, des boutons d'actions circulaires translucides (cibles tactiles conformes au standard Apple 44pt minimum) et typographie San Francisco-like claire et hiérarchisée.
+- **Ergonomie Apple HIG, Responsive Multi-Écrans & Navigation Bar** : Interface adaptative de 320 px (mobile compact) jusqu'aux écrans desktop, avec en-tête bleu nuit signature, défilement adaptatif respectant les zones sûres (`useResponsive`), dock flottant centré dynamiquement, boutons d'actions circulaires translucides (cibles tactiles conformes au standard Apple 44pt minimum) et typographie San Francisco-like claire et hiérarchisée.
 - **Sélecteur Temporel Segmenté façon iOS** : Stepper mensuel interactif avec boutons de navigation ergonomiques, badge prévisionnel `M+X` en capsule et retour instantané au mois en cours.
 - **Carte Héro Reste à Vivre (Style Apple Card / Apple Wallet)** :
   - Solde principal en typographie héroïque aérée avec équivalent arrondi en sous-titre.
@@ -38,7 +38,7 @@ Toutes les données sont stockées **localement et de façon sécurisée** sur v
   - Actions rapides façon *Apple Tinted Buttons* d'au moins 44pt de hauteur avec chevrons directionnels subtils.
 - **Duo de Comptes (Courant & Épargne)** : Deux cartes interactives au style Inset Grouped d'Apple avec micro-indicateurs chromatiques, soldes nets et flèches de navigation.
 - **Saisie du Revenu Net (Formulaire Inset Grouped iOS)** : Ligne de réglage avec icône dans un squircle, label descriptif et champ de saisie direct fluide avec focus ring soigné.
-- **Projection Trajectoire sur 12 Mois (Style Apple Health / Fitness)** : Graphique de tendance interactif en courbe SVG lissée projetant le reste à vivre futur selon l'échéance des emprunts et charges programmées.
+- **Projection Trajectoire sur 12 Mois (Style Apple Health / Fitness)** : Graphique de tendance interactif en courbe SVG lissée mesuré dynamiquement au conteneur (`onLayout`) et doté d'une barre mensuelle fluide sans chevauchement, projetant le reste à vivre futur selon l'échéance des emprunts et charges programmées.
 - **Données, Export & Restauration (JSON & CSV)** : Modale Inset Grouped permettant le téléchargement instantané d'une sauvegarde intégrale `.json` ou d'un tableur `.csv` (compatible Excel) et la réimportation sans perte.
 - **Double Affichage Monétaire & Arrondi à l'Unité** : Chaque indicateur affiche son montant exact et son estimation arrondie à l'unité (`≈ X €`) pour un confort cognitif maximal.
 - **Mode Discrétion (Privacy Mode)** : Masquage en un tap de tous les montants monétaires (`•••• €`) avec retour haptique/visuel instantané.
@@ -70,11 +70,16 @@ Toutes les données sont stockées **localement et de façon sécurisée** sur v
   - **Duo de Piliers Principaux** : Présentation en cartes étagées du *Compte Courant* (dépenses de vie courante) et de l'*Épargne conseillée* avec badges capsules distinctifs, montants héroïques, équivalents arrondis et pourcentages d'attribution sur le revenu global.
   - **Cellule Seuil Nécessaire** : Ligne Inset Grouped stylisée avec squircle d'icône ambre, montant exact et arrondi au centime près.
 - **Bandeaux Pédagogiques Mathématiques (Apple Callouts)** :
-  - Explicitation formelle et décomposition numérique en temps réel du calcul du Compte Courant : $\text{Reste à vivre} - \text{Épargne} = \sqrt{\text{ResteÀVivre} \times \text{Nécessaire}}$.
-  - Formule d'épargne progressive avec substitution dynamique des variables : $\text{ResteÀVivre} - \sqrt{\text{ResteÀVivre} \times \text{Nécessaire}}$.
+  - Explicitation formelle et décomposition numérique en temps réel du calcul du Compte Courant via moyenne géométrique pondérée : $\text{CompteCourant} = \text{ResteÀVivre}^{1-p} \times \text{Nécessaire}^{p}$.
+  - Formule d'épargne progressive associée : $\text{Épargne} = \text{ResteÀVivre} - \text{ResteÀVivre}^{1-p} \times \text{Nécessaire}^{p}$ (avec taux dédié de $60\% / 75\% / 85\%$ lorsqu'un revenu ponctuel est sans besoin nécessaire $N = 0$).
+- **Sélecteur de Profil d'Épargne (3 Modes)** :
+  - *Confort* ($p = 0{,}35$) : privilégie davantage de marge plaisir au quotidien.
+  - *Équilibré* ($p = 0{,}50$, défaut) : formule progressive historique $\sqrt{\text{ResteÀVivre} \times \text{Nécessaire}}$.
+  - *Ambitieux* ($p = 0{,}70$) : accélère la constitution d'épargne et du coussin de sécurité.
 - **Panneau de Réglages Inset Grouped & Cibles Ergonomiques (44 pt)** :
   - Lignes de consultation et de redirection rapide pour le revenu net mensuel et les charges fixes avec boutons de redirection pills.
   - Champ de saisie feutré avec indicateur d'état dynamique (*Par défaut (Charges variables)* ou *Personnalisé*) et bouton de réinitialisation rapide au seuil des charges variables.
+  - Contrôle de sélection du profil d'épargne persistant (*Confort* / *Équilibré* / *Ambitieux*) synchronisé avec l'accueil et les projections 12 mois.
   - Grand bouton d'action principal Apple pour appliquer et enregistrer le budget officiel.
 - **Cellules de Navigation Inférieure** : Liens rapides vers *Gérer mes charges fixes* et *Gérer mes charges variables* au format Inset Grouped Cell avec squircles et chevron de divulgation iOS standard.
 - **Synchronisation Directe avec le Réel** :
@@ -85,11 +90,11 @@ Toutes les données sont stockées **localement et de façon sécurisée** sur v
 - **Double Mode de Calcul** :
   - **Mode Mensuel Récurrent** : Simulation sur la base du salaire régulier, des charges fixes réelles et des charges variables.
   - **Mode Revenu Ponctuel (Extra)** : Ventilation d'une prime, d'un bonus ou d'une rentrée d'argent exceptionnelle (initialisé à **0 € par défaut**).
-- **Ventilation du Nécessaire (Seuil de survie)** :
+- **Ventilation du Nécessaire (Seuil de survie, exacte au centime par méthode du plus fort reste)** :
   - *Courses & Entretien* : **49%**
   - *Transports (Essence/Titres)* : **37%**
   - *Hygiène & Santé* : **14%**
-- **Ventilation du Facultatif (Budget Plaisir)** :
+- **Ventilation du Facultatif (Budget Plaisir, exacte au centime par méthode du plus fort reste)** :
   - *Activités, Loisirs & Culture* : **37%**
   - *Restaurants & Cafés* : **26%**
   - *Habillement* : **21%**
@@ -154,7 +159,7 @@ src/
 │   │   ├── __tests__/    # variable-expenses-service.test.ts
 │   │   └── index.ts      # Point d'entrée public strict de la feature
 │   └── simulation/       # Simulateur de budget et projections
-│       ├── components/   # SimulationTabs, SimulationControlsCard, etc.
+│       ├── components/   # SimulationTabs, SimulationControlsCard, SimulationSummaryCard, SavingsProfileSelector
 │       ├── hooks/        # useDetailsSimulation
 │       ├── services/     # simulationService.ts
 │       ├── types/        # simulation.types.ts
@@ -167,6 +172,7 @@ src/
 ├── lib/                  # Clients tiers et intégrations (api-client, storageClient, theme, utils)
 ├── providers/            # Providers globaux (AppProviders, AuthProvider, BudgetProvider, AppThemeProvider)
 ├── config/               # Variables d'environnement validées (env.ts) et constantes globales (constants.ts)
+├── hooks/                # Hooks transverses partagés (useResponsive, useHaptics, façades)
 ├── data/                 # Données initiales et taxonomie des catégories
 ├── theme/                # Palette officielle et tokens chromatiques
 ├── types/                # Modèles et interfaces transverses

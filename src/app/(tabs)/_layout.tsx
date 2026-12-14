@@ -34,11 +34,13 @@ export default function TabsLayout() {
   const isWeb = Platform.OS === 'web';
   const isDesktop = width >= 768;
   const isNarrow = width < 420;
+  const isCompact = width < 360;
 
   const containerWidth = isDesktop ? Math.min(width, 960) : width;
-  const horizontalMargin = isDesktop ? 32 : isNarrow ? 14 : 20;
+  const horizontalMargin = isDesktop ? 32 : isCompact ? 12 : isNarrow ? 14 : 20;
   const maxDock = isDesktop ? 580 : 500;
-  const dockWidth = Math.min(containerWidth - horizontalMargin, maxDock);
+  const dockWidth = Math.max(260, Math.min(containerWidth - horizontalMargin, maxDock));
+  const dockLeft = Math.max(8, Math.round((containerWidth - dockWidth) / 2));
 
   const dockBottom = isDesktop
     ? 16
@@ -67,8 +69,7 @@ export default function TabsLayout() {
               paddingTop: tabBarPaddingTop,
               position: 'absolute',
               bottom: dockBottom,
-              left: '50%',
-              transform: [{ translateX: -dockWidth / 2 }],
+              left: dockLeft,
               width: dockWidth,
               shadowColor: colors.primary,
               shadowOffset: { width: 0, height: 4 },
@@ -81,17 +82,11 @@ export default function TabsLayout() {
               alignItems: 'center',
               paddingVertical: 2,
               paddingHorizontal: 2,
-              ...(Platform.OS === 'web'
-                ? ({
-                    outline: 'none',
-                    userSelect: 'none',
-                  } as any)
-                : {}),
             },
             tabBarActiveTintColor: colors.accent,
             tabBarInactiveTintColor: colors.textMuted,
             tabBarLabelStyle: {
-              fontSize: isNarrow ? 11 : 12,
+              fontSize: isCompact ? 10 : isNarrow ? 11 : 12,
               fontWeight: '700',
               marginTop: 2,
               marginBottom: 0,
@@ -170,16 +165,15 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   rootWrapper: {
     flex: 1,
+    width: '100%',
     backgroundColor: colors.background,
     alignItems: 'center',
     position: 'relative',
     ...(Platform.OS === 'web'
-      ? ({
-          height: '100vh',
-          maxHeight: '100vh',
+      ? {
+          height: '100%',
           overflow: 'hidden',
-          position: 'relative',
-        } as any)
+        }
       : {}),
   },
   appContainer: {
@@ -187,12 +181,10 @@ const styles = StyleSheet.create({
     width: '100%',
     position: 'relative',
     ...(Platform.OS === 'web'
-      ? ({
+      ? {
           height: '100%',
-          maxHeight: '100%',
           overflow: 'hidden',
-          position: 'relative',
-        } as any)
+        }
       : {}),
   },
   iconContainer: {

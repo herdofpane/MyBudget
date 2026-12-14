@@ -4,3 +4,5 @@ export { useFixedExpenses, useExpenseForm, useSimulationMonth } from '@/features
 export { useVariableExpenses } from '@/features/variable-expenses';
 export { useDetailsSimulation } from '@/features/simulation';
 export { useHaptics } from './use-haptics';
+export { useResponsive } from './use-responsive';
+export type { ResponsiveMetrics } from './use-responsive';

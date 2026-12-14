@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useBudget } from '@/hooks/use-budget';
-import { computeSavings } from '@/constants/breakdown';
+import { computeSavings, DEFAULT_SAVINGS_PROFILE } from '@/constants/breakdown';
 import { formatEuro, formatEuroRound } from '@/constants/formatters';
 import {
   isChargeActiveInMonth,
@@ -123,9 +123,11 @@ export function useHomeSummary() {
       ? budget.targetNecessary
       : defaultNecessary;
 
+  const savingsProfile = budget.savingsProfile ?? DEFAULT_SAVINGS_PROFILE;
+
   const epargneAmount = useMemo(
-    () => computeSavings(resteAVivre, effectiveNecessary),
-    [resteAVivre, effectiveNecessary]
+    () => computeSavings(resteAVivre, effectiveNecessary, savingsProfile),
+    [resteAVivre, effectiveNecessary, savingsProfile]
   );
 
   const checkingAmount = useMemo(
@@ -134,8 +136,8 @@ export function useHomeSummary() {
   );
 
   const simulatedEpargneAmount = useMemo(
-    () => computeSavings(simulatedResteAVivre, effectiveNecessary),
-    [simulatedResteAVivre, effectiveNecessary]
+    () => computeSavings(simulatedResteAVivre, effectiveNecessary, savingsProfile),
+    [simulatedResteAVivre, effectiveNecessary, savingsProfile]
   );
 
   const simulatedCheckingAmount = useMemo(
@@ -162,7 +164,8 @@ export function useHomeSummary() {
     async (val: number) => {
       const epargne = computeSavings(
         Math.round((val - totalFixedExpenses) * 100) / 100,
-        effectiveNecessary
+        effectiveNecessary,
+        savingsProfile
       );
       const checking = Math.max(
         0,
@@ -178,7 +181,7 @@ export function useHomeSummary() {
         checkingAccount: checking,
       });
     },
-    [budget, totalFixedExpenses, effectiveNecessary, saveBudget]
+    [budget, totalFixedExpenses, effectiveNecessary, savingsProfile, saveBudget]
   );
 
   useEffect(() => {

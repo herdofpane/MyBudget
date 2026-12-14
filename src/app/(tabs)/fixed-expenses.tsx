@@ -10,6 +10,7 @@ import { NavigationHeader } from '@/components/navigation-header';
 import { ConfirmDialog, AppDialog } from '@/components/confirm-dialog';
 import { ListSkeleton } from '@/components/ui/loading-state';
 import { formatEuro, formatEuroRound, formatPercent } from '@/constants/formatters';
+import { useResponsive } from '@/hooks/use-responsive';
 
 import {
   useFixedExpenses,
@@ -20,6 +21,7 @@ import {
 } from '@/features/fixed-expenses';
 
 export default function FixedExpensesScreen() {
+  const { tabBarBottomClearance } = useResponsive();
   const {
     fixedExpensesList,
     fixedExpenseRatio,
@@ -112,7 +114,9 @@ export default function FixedExpensesScreen() {
       {isLoading ? (
         <ListSkeleton />
       ) : (
-        <View className="flex-1 w-full max-w-[800px] self-center px-3.5 sm:px-6 pt-2 pb-[98px] gap-2">
+        <View
+          style={{ paddingBottom: tabBarBottomClearance }}
+          className="flex-1 w-full max-w-[800px] self-center px-3.5 sm:px-6 pt-2 gap-2">
           {/* 1. SÉLECTEUR DE SIMULATION MENSUELLE COMPACT */}
           <FixedExpensesMonthSelector
             selectedMonthStr={selectedMonthStr}
@@ -130,8 +134,8 @@ export default function FixedExpensesScreen() {
           {/* 2. EN-TÊTE FIXE DU TABLEAU : TOTAL & TITRES DE COLONNES (TOUJOURS VISIBLES) */}
           <View className="bg-card rounded-t-2xl sm:rounded-t-3xl border-t border-x border-slate-200/90 shadow-xs overflow-hidden shrink-0">
             {/* LIGNE DU TOTAL DES CHARGES ET STATS */}
-            <View className="flex-row justify-between items-center px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-slate-100 bg-card">
-              <View className="flex-1 min-w-[140px]">
+            <View className="flex-row flex-wrap justify-between items-center gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3 border-b border-slate-100 bg-card">
+              <View className="flex-1 min-w-0">
                 <View className="flex-row items-center gap-1.5 flex-wrap">
                   <Text className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                     {isSimulating ? `TOTAL • ${selectedMonthShort}` : 'TOTAL CHARGES FIXES'}
@@ -156,7 +160,7 @@ export default function FixedExpensesScreen() {
                     </Badge>
                   )}
                 </View>
-                <View className="flex-row items-baseline gap-2 mt-0.5">
+                <View className="flex-row items-baseline flex-wrap gap-x-2 gap-y-0.5 mt-0.5">
                   <Text className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight" numberOfLines={1}>
                     {formatEuroRound(simulatedTotalFixedExpenses)}
                   </Text>
@@ -167,7 +171,7 @@ export default function FixedExpensesScreen() {
               </View>
 
               {/* STATISTIQUES COMPACTES (MOYENNE & REVENUS) */}
-              <View className="flex-row items-center bg-slate-100/80 rounded-xl px-2.5 py-1.5 border border-slate-200/70 gap-2.5">
+              <View className="shrink-0 flex-row items-center bg-slate-100/80 rounded-xl px-2.5 py-1.5 border border-slate-200/70 gap-2.5">
                 <View className="items-center">
                   <Text className="text-[8px] sm:text-[9px] text-slate-500 font-semibold uppercase">Moyenne</Text>
                   <Text className="text-[11px] sm:text-xs font-black text-slate-900">
@@ -193,7 +197,7 @@ export default function FixedExpensesScreen() {
                 <Text className="text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right pr-2">
                   MONTANT
                 </Text>
-                <Text className="w-20 sm:w-24 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">
+                <Text className="w-24 sm:w-28 text-[10px] font-bold text-slate-400 uppercase tracking-wider text-right">
                   ACTIONS
                 </Text>
               </View>

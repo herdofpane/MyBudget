@@ -7,6 +7,8 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { colors } from '@/theme/colors';
 import { formatEuro } from '@/constants/formatters';
+import { SavingsProfile } from '@/types';
+import { SavingsProfileSelector } from './savings-profile-selector';
 
 interface SimulationControlsCardProps {
   isMonthly: boolean;
@@ -17,6 +19,7 @@ interface SimulationControlsCardProps {
   monthlyNecessaryInput: string;
   oneTimeAmountInput: string;
   oneTimeNecessaryInput: string;
+  savingsProfile: SavingsProfile;
   isSaving: boolean;
   onReset: () => void;
   onNavigateHome: () => void;
@@ -26,6 +29,7 @@ interface SimulationControlsCardProps {
   onResetMonthlyNecessaryToDefault?: () => void;
   onChangeOneTimeAmount: (val: string) => void;
   onChangeOneTimeNecessary: (val: string) => void;
+  onChangeSavingsProfile: (profile: SavingsProfile) => void;
   onApplyBudget: () => void;
 }
 
@@ -38,12 +42,14 @@ export function SimulationControlsCard({
   monthlyNecessaryInput,
   oneTimeAmountInput,
   oneTimeNecessaryInput,
+  savingsProfile,
   isSaving,
   onReset,
   onChangeMonthlyNecessary,
   onResetMonthlyNecessaryToDefault,
   onChangeOneTimeAmount,
   onChangeOneTimeNecessary,
+  onChangeSavingsProfile,
   onApplyBudget,
 }: SimulationControlsCardProps) {
   return (
@@ -75,7 +81,7 @@ export function SimulationControlsCard({
       {isMonthly ? (
         <View className="gap-1.5">
           {/* Ligne récapitulative Revenu & Charges */}
-          <View className="flex-row items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/60">
+          <View className="flex-row items-center justify-between flex-wrap gap-x-3 gap-y-1 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/60">
             <Text className="text-[10px] text-muted-foreground">
               Revenu : <Text className="font-bold text-slate-800">{formatEuro(income)}</Text>
             </Text>
@@ -86,7 +92,7 @@ export function SimulationControlsCard({
 
           {/* Saisie Seuil Nécessaire */}
           <View className="flex-row items-center justify-between bg-slate-100/90 rounded-xl px-3 py-1.5 border border-slate-200/80 min-h-[42px]">
-            <View className="flex-row items-center gap-1.5 flex-1 pr-2">
+            <View className="flex-row items-center gap-1.5 flex-1 min-w-0 pr-2">
               <Ionicons name="pie-chart-outline" size={13} color="#D97706" />
               <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
                 Seuil Nécessaire
@@ -105,7 +111,7 @@ export function SimulationControlsCard({
                 keyboardType="decimal-pad"
                 placeholder={totalEstimatedVariable.toString()}
                 placeholderTextColor={colors.textMuted}
-                className="flex-1 text-sm font-black text-foreground border-0 bg-transparent shadow-none px-0 py-0 h-auto text-right"
+                className="flex-1 text-base sm:text-sm font-black text-foreground border-0 bg-transparent shadow-none px-0 py-0 h-auto text-right"
               />
               <Text className="text-xs font-bold text-slate-500 ml-1">€</Text>
             </View>
@@ -129,7 +135,7 @@ export function SimulationControlsCard({
         <View className="gap-1.5">
           {/* Saisie Montant Ponctuel */}
           <View className="flex-row items-center justify-between bg-slate-100/90 rounded-xl px-3 py-1.5 border border-slate-200/80 min-h-[42px]">
-            <View className="flex-row items-center gap-1.5 flex-1 pr-2">
+            <View className="flex-row items-center gap-1.5 flex-1 min-w-0 pr-2">
               <Ionicons name="flash-outline" size={13} color={colors.accent} />
               <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
                 Montant Ponctuel
@@ -142,7 +148,7 @@ export function SimulationControlsCard({
                 keyboardType="decimal-pad"
                 placeholder="0"
                 placeholderTextColor={colors.textMuted}
-                className="flex-1 text-sm font-black text-foreground border-0 bg-transparent shadow-none px-0 py-0 h-auto text-right"
+                className="flex-1 text-base sm:text-sm font-black text-foreground border-0 bg-transparent shadow-none px-0 py-0 h-auto text-right"
               />
               <Text className="text-xs font-bold text-slate-500 ml-1">€</Text>
             </View>
@@ -150,7 +156,7 @@ export function SimulationControlsCard({
 
           {/* Saisie Part Nécessaire */}
           <View className="flex-row items-center justify-between bg-slate-100/90 rounded-xl px-3 py-1.5 border border-slate-200/80 min-h-[42px]">
-            <View className="flex-row items-center gap-1.5 flex-1 pr-2">
+            <View className="flex-row items-center gap-1.5 flex-1 min-w-0 pr-2">
               <Ionicons name="pie-chart-outline" size={13} color="#D97706" />
               <Text className="text-xs font-bold text-foreground" numberOfLines={1}>
                 Part Nécessaire
@@ -163,13 +169,19 @@ export function SimulationControlsCard({
                 keyboardType="decimal-pad"
                 placeholder="0"
                 placeholderTextColor={colors.textMuted}
-                className="flex-1 text-sm font-black text-foreground border-0 bg-transparent shadow-none px-0 py-0 h-auto text-right"
+                className="flex-1 text-base sm:text-sm font-black text-foreground border-0 bg-transparent shadow-none px-0 py-0 h-auto text-right"
               />
               <Text className="text-xs font-bold text-slate-500 ml-1">€</Text>
             </View>
           </View>
         </View>
       )}
+
+      {/* SÉLECTEUR DE PROFIL D'ALLOCATION */}
+      <SavingsProfileSelector
+        value={savingsProfile}
+        onChange={onChangeSavingsProfile}
+      />
 
       {/* BOUTON ENREGISTRER / APPLIQUER COMPACT */}
       <TouchableOpacity

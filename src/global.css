@@ -3,6 +3,14 @@
 @tailwind utilities;
 
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
   :root {
     /* Klyro Brand Guidelines - Directives Design & Charte Graphique */
     /* Fond Écran #F8FAFC (Blanc Cassé) */

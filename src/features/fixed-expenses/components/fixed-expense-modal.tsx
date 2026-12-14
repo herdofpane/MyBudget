@@ -17,6 +17,7 @@ import { colors } from '@/theme/colors';
 import { CATEGORY_CONFIG } from '@/data';
 import { formatEuro } from '@/constants/formatters';
 import { formatMonthYearFull } from '@/utils/fixed-expenses';
+import { useResponsive } from '@/hooks/use-responsive';
 import { FixedExpenseItem, FixedCategoryType, FixedExpenseActivationType } from '@/types';
 
 interface FixedExpenseModalProps {
@@ -97,6 +98,7 @@ export function FixedExpenseModal({
   onClose,
   onSave,
 }: FixedExpenseModalProps) {
+  const { modalMaxHeight } = useResponsive();
   const currentCategory = CATEGORY_CONFIG[categoryInput as FixedCategoryType] || CATEGORY_CONFIG.autre;
 
   return (
@@ -112,7 +114,8 @@ export function FixedExpenseModal({
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           className="w-full max-w-[500px]">
           <Pressable
-            className="bg-card rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xl w-full gap-4 max-h-[88vh]"
+            style={{ maxHeight: modalMaxHeight }}
+            className="bg-card rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xl w-full gap-4"
             onPress={(e) => e.stopPropagation()}>
             
             {/* EN-TÊTE DE LA FEUILLE MODALE APPLE HIG */}

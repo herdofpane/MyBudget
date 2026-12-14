@@ -17,6 +17,7 @@ export const DEFAULT_BUDGET: BudgetData = {
   targetNecessary: 0,
   isCustomTargetNecessary: false,
   targetFacultative: 0,
+  savingsProfile: 'balanced',
   oneTimeIncome: {
     amount: 0,
     necessary: 0,

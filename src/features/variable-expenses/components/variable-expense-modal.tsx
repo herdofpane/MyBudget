@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
 import { colors } from '@/theme/colors';
 import { formatEuro } from '@/constants/formatters';
+import { useResponsive } from '@/hooks/use-responsive';
 import { VariableCategory } from '@/types';
 
 interface VariableExpenseModalProps {
@@ -56,6 +57,8 @@ export function VariableExpenseModal({
   onClose,
   onSave,
 }: VariableExpenseModalProps) {
+  const { modalMaxHeight } = useResponsive();
+
   return (
     <Modal
       visible={visible}
@@ -69,7 +72,8 @@ export function VariableExpenseModal({
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           className="w-full max-w-[500px]">
           <Pressable
-            className="bg-card rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xl w-full gap-4 max-h-[88vh]"
+            style={{ maxHeight: modalMaxHeight }}
+            className="bg-card rounded-3xl p-5 sm:p-6 border border-slate-200/90 shadow-xl w-full gap-4"
             onPress={(e) => e.stopPropagation()}>
             
             {/* EN-TÊTE DE LA FEUILLE MODALE APPLE HIG */}
