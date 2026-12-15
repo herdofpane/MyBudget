@@ -14,6 +14,8 @@ interface HomeBalanceCardProps {
   income?: number;
   fixedExpenses?: number;
   epargne?: number;
+  variableExpenses?: number;
+  leisure?: number;
   onNavigateDetails: () => void;
   onNavigateFixedExpenses: () => void;
 }
@@ -26,15 +28,23 @@ export function HomeBalanceCard({
   income = 0,
   fixedExpenses = 0,
   epargne = 0,
+  variableExpenses,
+  leisure,
   onNavigateDetails,
   onNavigateFixedExpenses,
 }: HomeBalanceCardProps) {
   const isMasked = resteAVivreFormatted.includes('•');
 
   const hasIncome = income > 0;
+  const hasCheckingSplit = variableExpenses !== undefined && leisure !== undefined;
   const fixedPercent = hasIncome ? Math.min(100, Math.max(0, Math.round((fixedExpenses / income) * 100))) : 0;
   const epargnePercent = hasIncome ? Math.min(100 - fixedPercent, Math.max(0, Math.round((epargne / income) * 100))) : 0;
   const livingPercent = hasIncome ? Math.max(0, 100 - fixedPercent - epargnePercent) : 0;
+  const variablePercent =
+    hasIncome && hasCheckingSplit
+      ? Math.min(livingPercent, Math.max(0, Math.round((variableExpenses / income) * 100)))
+      : 0;
+  const leisurePercent = hasIncome && hasCheckingSplit ? Math.max(0, livingPercent - variablePercent) : 0;
 
   return (
     <Card className="bg-card rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 border border-slate-200/90 shadow-sm gap-1">
@@ -89,11 +99,28 @@ export function HomeBalanceCard({
                 className="h-full bg-emerald-500 rounded-full"
               />
             )}
-            {livingPercent > 0 && (
-              <View
-                style={{ width: `${livingPercent}%` }}
-                className="h-full bg-teal-400 rounded-full"
-              />
+            {hasCheckingSplit ? (
+              <>
+                {variablePercent > 0 && (
+                  <View
+                    style={{ width: `${variablePercent}%` }}
+                    className="h-full bg-amber-500 rounded-full"
+                  />
+                )}
+                {leisurePercent > 0 && (
+                  <View
+                    style={{ width: `${leisurePercent}%` }}
+                    className="h-full bg-teal-400 rounded-full"
+                  />
+                )}
+              </>
+            ) : (
+              livingPercent > 0 && (
+                <View
+                  style={{ width: `${livingPercent}%` }}
+                  className="h-full bg-teal-400 rounded-full"
+                />
+              )
             )}
           </View>
 
@@ -104,16 +131,33 @@ export function HomeBalanceCard({
                 Fixes {fixedPercent}%
               </Text>
             </View>
+            {hasCheckingSplit ? (
+              <>
+                <View className="flex-row items-center gap-1">
+                  <View className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                  <Text className="text-[9px] text-slate-500 font-semibold">
+                    Variables {variablePercent}%
+                  </Text>
+                </View>
+                <View className="flex-row items-center gap-1">
+                  <View className="w-1.5 h-1.5 rounded-full bg-teal-400" />
+                  <Text className="text-[9px] text-slate-500 font-semibold">
+                    Loisirs {leisurePercent}%
+                  </Text>
+                </View>
+              </>
+            ) : (
+              <View className="flex-row items-center gap-1">
+                <View className="w-1.5 h-1.5 rounded-full bg-teal-400" />
+                <Text className="text-[9px] text-slate-500 font-semibold">
+                  Vie {livingPercent}%
+                </Text>
+              </View>
+            )}
             <View className="flex-row items-center gap-1">
               <View className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <Text className="text-[9px] text-slate-500 font-semibold">
                 Épargne {epargnePercent}%
-              </Text>
-            </View>
-            <View className="flex-row items-center gap-1">
-              <View className="w-1.5 h-1.5 rounded-full bg-teal-400" />
-              <Text className="text-[9px] text-slate-500 font-semibold">
-                Vie {livingPercent}%
               </Text>
             </View>
           </View>

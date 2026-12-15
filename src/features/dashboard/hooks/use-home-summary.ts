@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { useBudget } from '@/hooks/use-budget';
-import { computeSavings, DEFAULT_SAVINGS_PROFILE } from '@/constants/breakdown';
+import { computeSavings, computeCheckingSplit } from '@/constants/breakdown';
 import { formatEuro, formatEuroRound } from '@/constants/formatters';
 import {
   isChargeActiveInMonth,
@@ -21,6 +21,7 @@ export function useHomeSummary() {
     totalFixedExpenses,
     fixedExpensesList,
     totalEstimatedVariable,
+    savingsProfile,
     saveBudget,
     isLoading,
     selectedSimulationMonth,
@@ -123,8 +124,6 @@ export function useHomeSummary() {
       ? budget.targetNecessary
       : defaultNecessary;
 
-  const savingsProfile = budget.savingsProfile ?? DEFAULT_SAVINGS_PROFILE;
-
   const epargneAmount = useMemo(
     () => computeSavings(resteAVivre, effectiveNecessary, savingsProfile),
     [resteAVivre, effectiveNecessary, savingsProfile]
@@ -143,6 +142,16 @@ export function useHomeSummary() {
   const simulatedCheckingAmount = useMemo(
     () => Math.max(0, Math.round((simulatedResteAVivre - simulatedEpargneAmount) * 100) / 100),
     [simulatedResteAVivre, simulatedEpargneAmount]
+  );
+
+  const checkingSplit = useMemo(
+    () => computeCheckingSplit(checkingAmount, effectiveNecessary),
+    [checkingAmount, effectiveNecessary]
+  );
+
+  const simulatedCheckingSplit = useMemo(
+    () => computeCheckingSplit(simulatedCheckingAmount, effectiveNecessary),
+    [simulatedCheckingAmount, effectiveNecessary]
   );
 
   const daysRemaining = useMemo(() => {
@@ -223,6 +232,7 @@ export function useHomeSummary() {
 
   return {
     budget,
+    savingsProfile,
     isLoading,
     isPrivate,
     incomeInput,
@@ -230,6 +240,7 @@ export function useHomeSummary() {
     resteAVivre,
     epargneAmount,
     checkingAmount,
+    checkingSplit,
     totalFixedExpenses,
     selectedSimulationMonth,
     selectedMonthOffset,
@@ -241,6 +252,7 @@ export function useHomeSummary() {
     simulatedResteAVivre,
     simulatedEpargneAmount,
     simulatedCheckingAmount,
+    simulatedCheckingSplit,
     differenceResteAVivre,
     handleSelectSimulationMonth,
     handleNextSimulationMonth,

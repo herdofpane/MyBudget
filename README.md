@@ -34,9 +34,9 @@ Toutes les données sont stockées **localement et de façon sécurisée** sur v
 - **Sélecteur Temporel Segmenté façon iOS** : Stepper mensuel interactif avec boutons de navigation ergonomiques, badge prévisionnel `M+X` en capsule et retour instantané au mois en cours.
 - **Carte Héro Reste à Vivre (Style Apple Card / Apple Wallet)** :
   - Solde principal en typographie héroïque aérée avec équivalent arrondi en sous-titre.
-  - Jauge de répartition budgétaire segmentée inspirée d'Apple Health / Fitness avec segments arrondis continus (`Fixes`, `Épargne`, `Vie courante`).
+  - Jauge de répartition budgétaire segmentée inspirée d'Apple Health / Fitness avec segments arrondis continus (`Fixes`, `Variables`, `Loisirs`, `Épargne`).
   - Actions rapides façon *Apple Tinted Buttons* d'au moins 44pt de hauteur avec chevrons directionnels subtils.
-- **Duo de Comptes (Courant & Épargne)** : Deux cartes interactives au style Inset Grouped d'Apple avec micro-indicateurs chromatiques, soldes nets et flèches de navigation.
+- **Duo de Comptes (Courant & Épargne)** : Deux cartes interactives au style Inset Grouped d'Apple avec micro-indicateurs chromatiques, soldes nets, dissociation explicite du *Compte Courant* entre **Charges variables** et **Loisirs** ($\text{Courant} = \text{Variables} + \text{Loisirs}$) et flèches de navigation.
 - **Saisie du Revenu Net (Formulaire Inset Grouped iOS)** : Ligne de réglage avec icône dans un squircle, label descriptif et champ de saisie direct fluide avec focus ring soigné.
 - **Projection Trajectoire sur 12 Mois (Style Apple Health / Fitness)** : Graphique de tendance interactif en courbe SVG lissée mesuré dynamiquement au conteneur (`onLayout`) et doté d'une barre mensuelle fluide sans chevauchement, projetant le reste à vivre futur selon l'échéance des emprunts et charges programmées.
 - **Données, Export & Restauration (JSON & CSV)** : Modale Inset Grouped permettant le téléchargement instantané d'une sauvegarde intégrale `.json` ou d'un tableur `.csv` (compatible Excel) et la réimportation sans perte.
@@ -67,7 +67,7 @@ Toutes les données sont stockées **localement et de façon sécurisée** sur v
 ### 4. Simulateur Budgétaire & Ventilation Mathématique — Design Apple Human Interface Guidelines (HIG)
 - **Contrôle Segmenté iOS (Segmented Control)** : Bascule fluide en capsule entre *Répartition Mensuelle* et *Revenu Ponctuel*, avec typographie San Francisco, ombre douce et cibles tactiles de 44 pt garanties (`hitSlop`).
 - **Cartes de Synthèse Inset Grouped** :
-  - **Duo de Piliers Principaux** : Présentation en cartes étagées du *Compte Courant* (dépenses de vie courante) et de l'*Épargne conseillée* avec badges capsules distinctifs, montants héroïques, équivalents arrondis et pourcentages d'attribution sur le revenu global.
+  - **Duo de Piliers Principaux** : Présentation en cartes étagées du *Compte Courant* (dissocié en **Variables** et **Loisirs** selon $\text{Courant} = \text{Variables} + \text{Loisirs}$) et de l'*Épargne conseillée* avec badges capsules distinctifs, montants héroïques, équivalents arrondis et pourcentages d'attribution sur le revenu global.
   - **Cellule Seuil Nécessaire** : Ligne Inset Grouped stylisée avec squircle d'icône ambre, montant exact et arrondi au centime près.
 - **Bandeaux Pédagogiques Mathématiques (Apple Callouts)** :
   - Explicitation formelle et décomposition numérique en temps réel du calcul du Compte Courant via moyenne géométrique pondérée : $\text{CompteCourant} = \text{ResteÀVivre}^{1-p} \times \text{Nécessaire}^{p}$.

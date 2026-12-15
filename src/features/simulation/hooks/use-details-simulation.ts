@@ -1,7 +1,11 @@
 import { useState, useCallback } from 'react';
 import { useBudget } from '@/hooks/use-budget';
 import { formatEuro } from '@/constants/formatters';
-import { computeSavings, DEFAULT_SAVINGS_PROFILE } from '@/constants/breakdown';
+import {
+  computeSavings,
+  computeCheckingSplit,
+  DEFAULT_SAVINGS_PROFILE,
+} from '@/constants/breakdown';
 import { SavingsProfile } from '@/types';
 
 export interface DetailsFeedbackDialogState {
@@ -22,7 +26,9 @@ export function useDetailsSimulation() {
     budget,
     totalFixedExpenses,
     totalEstimatedVariable,
+    savingsProfile,
     saveBudget,
+    updateSavingsProfile,
     isLoading,
   } = useBudget();
 
@@ -48,13 +54,11 @@ export function useDetailsSimulation() {
       : defaultMonthlyNecessary;
 
   const [overrideMonthlyNecessary, setOverrideMonthlyNecessary] = useState<string | null>(null);
-  const [overrideProfile, setOverrideProfile] = useState<SavingsProfile | null>(null);
 
   const [overrideOneTimeAmount, setOverrideOneTimeAmount] = useState<string | null>(null);
   const [overrideOneTimeNecessary, setOverrideOneTimeNecessary] = useState<string | null>(null);
 
-  const currentProfile: SavingsProfile =
-    overrideProfile ?? budget.savingsProfile ?? DEFAULT_SAVINGS_PROFILE;
+  const currentProfile: SavingsProfile = savingsProfile;
 
   const monthlyNecessaryInput =
     overrideMonthlyNecessary !== null
@@ -109,6 +113,15 @@ export function useDetailsSimulation() {
   const currentChecking = isMonthly ? monthlyChecking : oneTimeChecking;
   const currentBaseResteAVivre = isMonthly ? monthlyResteAVivre : parsedOneTimeAmount;
 
+  const monthlyCheckingSplit = computeCheckingSplit(monthlyChecking, parsedMonthlyNecessary);
+  const oneTimeCheckingSplit = computeCheckingSplit(oneTimeChecking, parsedOneTimeNecessary);
+  const currentCheckingVariable = isMonthly
+    ? monthlyCheckingSplit.variableExpenses
+    : oneTimeCheckingSplit.variableExpenses;
+  const currentCheckingLeisure = isMonthly
+    ? monthlyCheckingSplit.leisure
+    : oneTimeCheckingSplit.leisure;
+
   // Enregistrer les montants personnalisés
   const handleApplyBudget = useCallback(async () => {
     setIsSaving(true);
@@ -147,7 +160,6 @@ export function useDetailsSimulation() {
         });
       }
 
-      setOverrideProfile(null);
       if (isMonthly) {
         setOverrideMonthlyNecessary(null);
       } else {
@@ -186,7 +198,6 @@ export function useDetailsSimulation() {
 
   // Exécution de la réinitialisation confirmée
   const executeReset = useCallback(async () => {
-    setOverrideProfile(null);
     if (isMonthly) {
       setOverrideMonthlyNecessary(null);
       const defaultSavings = computeSavings(
@@ -210,6 +221,7 @@ export function useDetailsSimulation() {
       setOverrideOneTimeNecessary('0');
       await saveBudget({
         ...budget,
+        savingsProfile: DEFAULT_SAVINGS_PROFILE,
         oneTimeIncome: {
           amount: 0,
           necessary: 0,
@@ -270,9 +282,11 @@ export function useDetailsSimulation() {
     currentNecessary,
     currentEpargne,
     currentChecking,
+    currentCheckingVariable,
+    currentCheckingLeisure,
     currentBaseResteAVivre,
     currentProfile,
-    setSavingsProfile: setOverrideProfile,
+    setSavingsProfile: updateSavingsProfile,
     // Actions
     handleApplyBudget,
     executeReset,

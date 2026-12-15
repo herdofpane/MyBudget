@@ -1,4 +1,11 @@
-import { FixedExpenseItem, VariableCategory, BudgetData } from '@/types';
+import {
+  computeCheckingSplit,
+  computeSavings,
+  DEFAULT_SAVINGS_PROFILE,
+  SAVINGS_PROFILES,
+} from '@/constants/breakdown';
+import { BudgetData, FixedExpenseItem, VariableCategory } from '@/types';
+import { isChargeActiveInMonth } from '@/utils/fixed-expenses';
 
 /**
  * Escapes and sanitizes a CSV field for RFC-4180 compliance.
@@ -19,11 +26,37 @@ export function generateBudgetCsv(
 ): string {
   const lines: string[] = [];
 
+  const activeFixedTotal =
+    Math.round(
+      fixedExpenses
+        .filter((item) => isChargeActiveInMonth(item))
+        .reduce((sum, item) => sum + item.amount, 0) * 100
+    ) / 100;
+  const variableTotal =
+    Math.round(
+      variableCategories.reduce((sum, cat) => sum + (cat.estimatedBudget || 0), 0) * 100
+    ) / 100;
+  const effectiveNecessary =
+    budget.isCustomTargetNecessary && budget.targetNecessary !== undefined
+      ? budget.targetNecessary
+      : variableTotal;
+  const profile = budget.savingsProfile ?? DEFAULT_SAVINGS_PROFILE;
+  const profileLabel = (SAVINGS_PROFILES[profile] ?? SAVINGS_PROFILES.balanced).label;
+  const resteAVivre = Math.round((budget.income - activeFixedTotal) * 100) / 100;
+  const epargne = computeSavings(resteAVivre, effectiveNecessary, profile);
+  const courant = Math.max(0, Math.round((resteAVivre - epargne) * 100) / 100);
+  const checkingSplit = computeCheckingSplit(courant, effectiveNecessary);
+
   // 1. Budget Header & Summary
   lines.push('--- SYNTHESE DU BUDGET ---');
   lines.push('Parametre,Montant');
   lines.push(`${sanitizeCsvCell('Revenu Net Mensuel')},${sanitizeCsvCell(budget.income)}`);
-  lines.push(`${sanitizeCsvCell('Objectif Necessaire')},${sanitizeCsvCell(budget.targetNecessary ?? 0)}`);
+  lines.push(`${sanitizeCsvCell('Objectif Necessaire')},${sanitizeCsvCell(effectiveNecessary)}`);
+  lines.push(`${sanitizeCsvCell('Profil Epargne')},${sanitizeCsvCell(profileLabel)}`);
+  lines.push(`${sanitizeCsvCell('Compte Courant Conseille')},${sanitizeCsvCell(courant)}`);
+  lines.push(`${sanitizeCsvCell('Part Charges Variables (Courant)')},${sanitizeCsvCell(checkingSplit.variableExpenses)}`);
+  lines.push(`${sanitizeCsvCell('Part Loisirs (Courant)')},${sanitizeCsvCell(checkingSplit.leisure)}`);
+  lines.push(`${sanitizeCsvCell('Epargne Conseillee')},${sanitizeCsvCell(epargne)}`);
   lines.push('');
 
   // 2. Fixed Expenses Table

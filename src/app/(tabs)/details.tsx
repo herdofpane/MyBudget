@@ -47,6 +47,8 @@ export default function DetailsScreen() {
     currentNecessary,
     currentEpargne,
     currentChecking,
+    currentCheckingVariable,
+    currentCheckingLeisure,
     currentBaseResteAVivre,
     currentProfile,
     setSavingsProfile,
@@ -99,6 +101,8 @@ export default function DetailsScreen() {
               parsedMonthlyFixed={parsedMonthlyFixed}
               monthlyResteAVivre={monthlyResteAVivre}
               currentChecking={currentChecking}
+              currentCheckingVariable={currentCheckingVariable}
+              currentCheckingLeisure={currentCheckingLeisure}
               currentEpargne={currentEpargne}
               currentNecessary={currentNecessary}
               currentBaseResteAVivre={currentBaseResteAVivre}

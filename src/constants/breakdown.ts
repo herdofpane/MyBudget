@@ -124,3 +124,35 @@ export function computeSavings(
     Math.pow(resteAVivre, 1 - config.exponent) * Math.pow(totalNecessaire, config.exponent);
   return Math.max(0, Math.round((resteAVivre - checkingRaw) * 100) / 100);
 }
+
+export interface CheckingSplit {
+  readonly variableExpenses: number;
+  readonly leisure: number;
+  readonly total: number;
+}
+
+/**
+ * Dissociates the checking account amount into essential variable expenses
+ * and discretionary leisure budget, preserving variableExpenses + leisure === total.
+ */
+export function computeCheckingSplit(
+  checkingAmount: number,
+  totalNecessaire: number
+): CheckingSplit {
+  const safeChecking =
+    Number.isFinite(checkingAmount) && checkingAmount > 0
+      ? Math.round(checkingAmount * 100) / 100
+      : 0;
+  const safeNecessary =
+    Number.isFinite(totalNecessaire) && totalNecessaire > 0
+      ? Math.round(totalNecessaire * 100) / 100
+      : 0;
+  const variableExpenses = Math.min(safeChecking, safeNecessary);
+  const leisure = Math.max(0, Math.round((safeChecking - variableExpenses) * 100) / 100);
+
+  return {
+    variableExpenses,
+    leisure,
+    total: safeChecking,
+  };
+}

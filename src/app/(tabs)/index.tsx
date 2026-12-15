@@ -21,6 +21,7 @@ export default function HomeScreen() {
   const [showBackupModal, setShowBackupModal] = useState(false);
   const { tabBarBottomClearance } = useResponsive();
   const {
+    savingsProfile,
     isLoading,
     incomeInput,
     parsedIncome,
@@ -31,6 +32,7 @@ export default function HomeScreen() {
     simulatedResteAVivre,
     simulatedEpargneAmount,
     simulatedCheckingAmount,
+    simulatedCheckingSplit,
     differenceResteAVivre,
     handleNextSimulationMonth,
     handlePrevSimulationMonth,
@@ -92,6 +94,8 @@ export default function HomeScreen() {
             income={parsedIncome}
             fixedExpenses={simulatedTotalFixedExpenses}
             epargne={simulatedEpargneAmount}
+            variableExpenses={simulatedCheckingSplit.variableExpenses}
+            leisure={simulatedCheckingSplit.leisure}
             onNavigateDetails={() => router.push('/details')}
             onNavigateFixedExpenses={() => router.push('/fixed-expenses')}
           />
@@ -100,8 +104,11 @@ export default function HomeScreen() {
           <HomeAccountsCard
             checkingFormatted={renderMoney(simulatedCheckingAmount)}
             checkingRoundFormatted={renderMoneyRound(simulatedCheckingAmount)}
+            checkingVariableFormatted={renderMoneyRound(simulatedCheckingSplit.variableExpenses)}
+            checkingLeisureFormatted={renderMoneyRound(simulatedCheckingSplit.leisure)}
             epargneFormatted={renderMoney(simulatedEpargneAmount)}
             epargneRoundFormatted={renderMoneyRound(simulatedEpargneAmount)}
+            savingsProfile={savingsProfile}
             onPressChecking={() => router.push('/variable-expenses')}
             onPressEpargne={() => router.push('/details')}
           />

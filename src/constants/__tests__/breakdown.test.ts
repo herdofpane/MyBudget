@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   computeSavings,
+  computeCheckingSplit,
   computeNecessaryBreakdown,
   computeFacultativeBreakdown,
 } from '../breakdown';
@@ -88,6 +89,47 @@ describe('Financial Math - Savings & Breakdown Calculations', () => {
         expect(sumCents).toBe(Math.round(amount * 100));
         expect(b.total).toBe(amount);
       }
+    });
+  });
+
+  describe('computeCheckingSplit - Variable vs Leisure Dissociation', () => {
+    it('splits checking amount into variable expenses and leisure when checking > necessary', () => {
+      const split = computeCheckingSplit(948.68, 600);
+      expect(split.variableExpenses).toBe(600);
+      expect(split.leisure).toBe(348.68);
+      expect(split.total).toBe(948.68);
+    });
+
+    it('allocates all checking to variable expenses and 0 to leisure when checking < necessary', () => {
+      const split = computeCheckingSplit(450, 600);
+      expect(split.variableExpenses).toBe(450);
+      expect(split.leisure).toBe(0);
+      expect(split.total).toBe(450);
+    });
+
+    it('allocates all checking to leisure when necessary is zero (windfall)', () => {
+      const split = computeCheckingSplit(250, 0);
+      expect(split.variableExpenses).toBe(0);
+      expect(split.leisure).toBe(250);
+      expect(split.total).toBe(250);
+    });
+
+    it('handles zero, negative, and non-finite inputs safely', () => {
+      expect(computeCheckingSplit(0, 600)).toEqual({
+        variableExpenses: 0,
+        leisure: 0,
+        total: 0,
+      });
+      expect(computeCheckingSplit(-100, 600)).toEqual({
+        variableExpenses: 0,
+        leisure: 0,
+        total: 0,
+      });
+      expect(computeCheckingSplit(Number.NaN, Number.POSITIVE_INFINITY)).toEqual({
+        variableExpenses: 0,
+        leisure: 0,
+        total: 0,
+      });
     });
   });
 });

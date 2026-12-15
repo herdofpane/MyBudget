@@ -128,7 +128,9 @@ export interface BudgetContextType {
   fixedExpenseRatio: number;
   variableExpenseRatio: number;
   savingsCapacityRatio: number;
+  savingsProfile: SavingsProfile;
   saveBudget: (newBudget: BudgetData) => Promise<void>;
+  updateSavingsProfile: (profile: SavingsProfile) => Promise<void>;
   updateItem: (key: keyof BudgetData, value: number) => Promise<void>;
   addFixedExpense: (item: Omit<FixedExpenseItem, 'id'>) => Promise<void>;
   updateFixedExpense: (item: FixedExpenseItem) => Promise<void>;

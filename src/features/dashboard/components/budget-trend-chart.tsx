@@ -6,12 +6,12 @@ import { Text } from '@/components/ui/text';
 import { useBudget } from '@/hooks/use-budget';
 import { formatEuro } from '@/constants/formatters';
 import { isChargeActiveInMonth, addMonthsToMonthStr, getCurrentMonthStr } from '@/utils/fixed-expenses';
-import { computeSavings, DEFAULT_SAVINGS_PROFILE } from '@/constants/breakdown';
+import { computeSavings } from '@/constants/breakdown';
 
 const SHORT_MONTHS = ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jui', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'];
 
 export function BudgetTrendChart(): React.JSX.Element {
-  const { budget, fixedExpensesList, totalEstimatedVariable } = useBudget();
+  const { budget, fixedExpensesList, totalEstimatedVariable, savingsProfile } = useBudget();
   const { width: windowWidth } = useWindowDimensions();
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
   const [containerWidth, setContainerWidth] = useState<number>(0);
@@ -43,7 +43,6 @@ export function BudgetTrendChart(): React.JSX.Element {
       const targetNec = budget.isCustomTargetNecessary && budget.targetNecessary !== undefined
         ? budget.targetNecessary
         : totalEstimatedVariable;
-      const savingsProfile = budget.savingsProfile ?? DEFAULT_SAVINGS_PROFILE;
       const epargne = computeSavings(reste, targetNec, savingsProfile);
 
       const monthIndex = parseInt(monthStr.slice(5, 7), 10) - 1;
@@ -60,7 +59,7 @@ export function BudgetTrendChart(): React.JSX.Element {
       });
     }
     return result;
-  }, [budget, fixedExpensesList, totalEstimatedVariable]);
+  }, [budget, fixedExpensesList, totalEstimatedVariable, savingsProfile]);
 
   // SVG Geometry (compact height for 1-screen fit, responsive to container width)
   const chartWidth = Math.max(
@@ -125,7 +124,7 @@ export function BudgetTrendChart(): React.JSX.Element {
         {/* Selected badge */}
         <View className="bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full shrink-0">
           <Text className="text-[11px] font-bold text-primary" numberOfLines={1}>
-            {activePoint.fullMonthLabel.toUpperCase()} : {formatEuro(activePoint.resteAVivre)}
+            {activePoint.fullMonthLabel.toUpperCase()} : {formatEuro(activePoint.resteAVivre)} • Épargne {formatEuro(activePoint.epargne)}
           </Text>
         </View>
       </View>

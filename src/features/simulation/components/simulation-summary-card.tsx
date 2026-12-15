@@ -5,7 +5,11 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { colors } from '@/theme/colors';
 import { formatEuro, formatEuroRound, formatPercent } from '@/constants/formatters';
-import { DEFAULT_SAVINGS_PROFILE, SAVINGS_PROFILES } from '@/constants/breakdown';
+import {
+  computeCheckingSplit,
+  DEFAULT_SAVINGS_PROFILE,
+  SAVINGS_PROFILES,
+} from '@/constants/breakdown';
 import { SavingsProfile } from '@/types';
 
 interface SimulationSummaryCardProps {
@@ -14,6 +18,8 @@ interface SimulationSummaryCardProps {
   parsedMonthlyFixed: number;
   monthlyResteAVivre: number;
   currentChecking: number;
+  currentCheckingVariable?: number;
+  currentCheckingLeisure?: number;
   currentEpargne: number;
   currentNecessary: number;
   currentBaseResteAVivre: number;
@@ -26,11 +32,16 @@ export function SimulationSummaryCard({
   parsedMonthlyFixed,
   monthlyResteAVivre,
   currentChecking,
+  currentCheckingVariable,
+  currentCheckingLeisure,
   currentEpargne,
   currentNecessary,
   currentBaseResteAVivre,
   savingsProfile = DEFAULT_SAVINGS_PROFILE,
 }: SimulationSummaryCardProps) {
+  const fallbackSplit = computeCheckingSplit(currentChecking, currentNecessary);
+  const checkingVariable = currentCheckingVariable ?? fallbackSplit.variableExpenses;
+  const checkingLeisure = currentCheckingLeisure ?? fallbackSplit.leisure;
   const profileConfig = SAVINGS_PROFILES[savingsProfile] ?? SAVINGS_PROFILES.balanced;
   const formulaLabel =
     currentNecessary <= 0
@@ -83,7 +94,30 @@ export function SimulationSummaryCard({
               ≈ {formatEuroRound(currentChecking)}
             </Text>
           </View>
-          <Text className="text-[9px] text-emerald-700 font-medium">Dépenses de vie</Text>
+          <View className="gap-0.5 pt-1 border-t border-emerald-200/70">
+            <View className="flex-row items-center justify-between gap-1">
+              <View className="flex-row items-center gap-1 flex-1 min-w-0">
+                <View className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                <Text className="text-[9px] text-emerald-800 font-medium" numberOfLines={1}>
+                  Variables
+                </Text>
+              </View>
+              <Text className="text-[9px] text-emerald-950 font-bold shrink-0" numberOfLines={1}>
+                {formatEuro(checkingVariable)}
+              </Text>
+            </View>
+            <View className="flex-row items-center justify-between gap-1">
+              <View className="flex-row items-center gap-1 flex-1 min-w-0">
+                <View className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
+                <Text className="text-[9px] text-emerald-800 font-medium" numberOfLines={1}>
+                  Loisirs
+                </Text>
+              </View>
+              <Text className="text-[9px] text-emerald-950 font-bold shrink-0" numberOfLines={1}>
+                {formatEuro(checkingLeisure)}
+              </Text>
+            </View>
+          </View>
         </View>
 
         {/* Pilier 2 : Épargne */}

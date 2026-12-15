@@ -5,12 +5,17 @@ import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
 import { colors } from '@/theme/colors';
+import { DEFAULT_SAVINGS_PROFILE, SAVINGS_PROFILES } from '@/constants/breakdown';
+import { SavingsProfile } from '@/types';
 
 interface HomeAccountsCardProps {
   checkingFormatted: string;
   checkingRoundFormatted?: string;
+  checkingVariableFormatted?: string;
+  checkingLeisureFormatted?: string;
   epargneFormatted: string;
   epargneRoundFormatted?: string;
+  savingsProfile?: SavingsProfile;
   onPressChecking?: () => void;
   onPressEpargne?: () => void;
 }
@@ -18,19 +23,25 @@ interface HomeAccountsCardProps {
 export function HomeAccountsCard({
   checkingFormatted,
   checkingRoundFormatted,
+  checkingVariableFormatted,
+  checkingLeisureFormatted,
   epargneFormatted,
   epargneRoundFormatted,
+  savingsProfile = DEFAULT_SAVINGS_PROFILE,
   onPressChecking,
   onPressEpargne,
 }: HomeAccountsCardProps) {
+  const profileLabel = (SAVINGS_PROFILES[savingsProfile] ?? SAVINGS_PROFILES.balanced).label;
   const { width } = useWindowDimensions();
   const isUltraCompact = width < 350;
   const isCheckingMasked = checkingFormatted.includes('•');
   const isEpargneMasked = epargneFormatted.includes('•');
   const cardWrapperClass = isUltraCompact ? 'w-full min-w-0' : 'flex-1 min-w-0';
+  const showCheckingSplit =
+    checkingVariableFormatted !== undefined && checkingLeisureFormatted !== undefined;
 
   return (
-    <View className={isUltraCompact ? 'flex-col gap-2' : 'flex-row gap-2.5'}>
+    <View className={isUltraCompact ? 'flex-col gap-2' : 'flex-row gap-2.5 items-stretch'}>
       {/* 1. COMPTE COURANT */}
       <TouchableOpacity
         activeOpacity={onPressChecking ? 0.6 : 1}
@@ -39,7 +50,7 @@ export function HomeAccountsCard({
         accessibilityLabel="Consulter vos charges variables et compte courant"
         accessibilityHint="Navigue vers la gestion des charges variables et du compte courant"
         className={cardWrapperClass}>
-        <Card className="bg-card rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-slate-200/90 shadow-sm justify-between gap-1 active:bg-slate-50/90">
+        <Card className="flex-1 bg-card rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-slate-200/90 shadow-sm justify-between gap-1.5 active:bg-slate-50/90">
           <View className="flex-row items-center justify-between">
             <Badge variant="outline" className="border-emerald-300/80 bg-emerald-50 px-2 py-0.5 rounded-full flex-row items-center gap-1">
               <View className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
@@ -63,6 +74,33 @@ export function HomeAccountsCard({
             )}
           </View>
 
+          {showCheckingSplit && (
+            <View className="gap-0.5 pt-1 border-t border-slate-100">
+              <View className="flex-row items-center justify-between gap-1">
+                <View className="flex-row items-center gap-1 flex-1 min-w-0">
+                  <View className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                  <Text className="text-[10px] font-medium text-slate-500" numberOfLines={1}>
+                    Variables
+                  </Text>
+                </View>
+                <Text className="text-[10px] font-bold text-slate-800 shrink-0" numberOfLines={1}>
+                  {checkingVariableFormatted}
+                </Text>
+              </View>
+              <View className="flex-row items-center justify-between gap-1">
+                <View className="flex-row items-center gap-1 flex-1 min-w-0">
+                  <View className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
+                  <Text className="text-[10px] font-medium text-slate-500" numberOfLines={1}>
+                    Loisirs
+                  </Text>
+                </View>
+                <Text className="text-[10px] font-bold text-slate-800 shrink-0" numberOfLines={1}>
+                  {checkingLeisureFormatted}
+                </Text>
+              </View>
+            </View>
+          )}
+
           <View className="pt-1 border-t border-slate-100 flex-row items-center justify-between min-h-[18px] gap-1">
             <Text className="text-[11px] font-bold text-slate-700 flex-1" numberOfLines={1}>
               Vie courante
@@ -80,7 +118,7 @@ export function HomeAccountsCard({
         accessibilityLabel="Consulter votre plan d'épargne et simulation"
         accessibilityHint="Navigue vers les détails de calcul et la répartition de l'épargne"
         className={cardWrapperClass}>
-        <Card className="bg-card rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-slate-200/90 shadow-sm justify-between gap-1 active:bg-slate-50/90">
+        <Card className="flex-1 bg-card rounded-2xl px-3 py-2.5 sm:px-4 sm:py-3 border border-slate-200/90 shadow-sm justify-between gap-1.5 active:bg-slate-50/90">
           <View className="flex-row items-center justify-between">
             <Badge variant="outline" className="border-indigo-300/80 bg-indigo-50 px-2 py-0.5 rounded-full flex-row items-center gap-1">
               <View className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
@@ -106,7 +144,7 @@ export function HomeAccountsCard({
 
           <View className="pt-1 border-t border-slate-100 flex-row items-center justify-between min-h-[18px] gap-1">
             <Text className="text-[11px] font-bold text-slate-700 flex-1" numberOfLines={1}>
-              Épargne mensuelle
+              Épargne • {profileLabel}
             </Text>
             <Ionicons name="chevron-forward" size={12} color={colors.textMuted} />
           </View>

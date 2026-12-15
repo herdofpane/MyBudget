@@ -1,35 +1,70 @@
-import React, {
+import {
   createContext,
+  ReactNode,
+  useCallback,
   useContext,
-  useState,
   useEffect,
   useMemo,
-  useCallback,
-  ReactNode,
+  useState,
 } from 'react';
 
 import {
-  BudgetData,
-  FixedExpenseItem,
-  VariableCategory,
-  ExpenseRecord,
   BudgetContextType,
+  BudgetData,
+  ExpenseRecord,
+  FixedExpenseItem,
   PersistedBudgetState,
+  SavingsProfile,
+  VariableCategory,
 } from '@/types';
 
 import {
   DEFAULT_BUDGET,
+  DEFAULT_EXPENSE_HISTORY,
   DEFAULT_FIXED_EXPENSES,
   DEFAULT_VARIABLE_CATEGORIES,
-  DEFAULT_EXPENSE_HISTORY,
 } from '@/data';
 
+import { computeSavings, DEFAULT_SAVINGS_PROFILE } from '@/constants/breakdown';
 import { budgetStorageService } from '@/services/budget-storage.service';
 import { isChargeActiveInMonth } from '@/utils/fixed-expenses';
 
 // Re-export des types pour compatibilité descendante
 export * from '@/types';
 export { DEFAULT_BUDGET, DEFAULT_FIXED_EXPENSES, DEFAULT_VARIABLE_CATEGORIES };
+
+interface AllocationInput {
+  budget: BudgetData;
+  totalFixed: number;
+  totalVariable: number;
+  profile: SavingsProfile;
+}
+
+function computeBudgetAllocation({
+  budget,
+  totalFixed,
+  totalVariable,
+  profile,
+}: AllocationInput): { savingsAccount: number; checkingAccount: number } {
+  const effectiveNecessary =
+    budget.isCustomTargetNecessary && budget.targetNecessary !== undefined
+      ? budget.targetNecessary
+      : totalVariable;
+  const resteAVivre = Math.round((budget.income - totalFixed) * 100) / 100;
+  const savingsAccount = computeSavings(resteAVivre, effectiveNecessary, profile);
+  const checkingAccount = Math.max(0, Math.round((resteAVivre - savingsAccount) * 100) / 100);
+  return { savingsAccount, checkingAccount };
+}
+
+function withUpdatedBudget(input: AllocationInput): BudgetData {
+  const allocation = computeBudgetAllocation(input);
+  return {
+    ...input.budget,
+    fixedExpenses: input.totalFixed,
+    savingsProfile: input.profile,
+    ...allocation,
+  };
+}
 
 const BudgetContext = createContext<BudgetContextType | undefined>(undefined);
 
@@ -77,12 +112,58 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     []
   );
 
+  // Métriques calculées dynamiques (filtrant automatiquement les charges inactives, différées ou soldées)
+  const savingsProfile: SavingsProfile = budget.savingsProfile ?? DEFAULT_SAVINGS_PROFILE;
+  const activeFixedExpenses = fixedExpensesList.filter((item) => isChargeActiveInMonth(item));
+  const totalFixedExpenses =
+    fixedExpensesList.length > 0
+      ? Math.round(activeFixedExpenses.reduce((acc, item) => acc + item.amount, 0) * 100) / 100
+      : (budget.fixedExpenses ?? 0);
+  const totalPaidFixedExpenses = activeFixedExpenses
+    .filter((item) => item.isPaid)
+    .reduce((acc, item) => acc + item.amount, 0);
+  const totalRemainingFixedExpenses = totalFixedExpenses - totalPaidFixedExpenses;
+
+  const remainingAllowance = budget.income - totalFixedExpenses;
+  const totalEstimatedVariable = variableCategories.reduce((acc, cat) => acc + cat.estimatedBudget, 0);
+  const totalSpentVariable = variableCategories.reduce((acc, cat) => acc + cat.spent, 0);
+
+  const { savingsAccount: derivedSavings, checkingAccount: derivedChecking } =
+    computeBudgetAllocation({
+      budget,
+      totalFixed: totalFixedExpenses,
+      totalVariable: totalEstimatedVariable,
+      profile: savingsProfile,
+    });
+
+  const totalBalance = derivedChecking + derivedSavings;
+  const projectedSavings = derivedSavings;
+  const actualRemainingAllowance = remainingAllowance - totalSpentVariable;
+
+  const fixedExpenseRatio = budget.income > 0 ? (totalFixedExpenses / budget.income) * 100 : 0;
+  const variableExpenseRatio = budget.income > 0 ? (totalEstimatedVariable / budget.income) * 100 : 0;
+  const savingsCapacityRatio = budget.income > 0 ? Math.max(0, (projectedSavings / budget.income) * 100) : 0;
+
   const saveBudget = useCallback(
     async (newBudget: BudgetData) => {
       setBudget(newBudget);
       await persist(newBudget, fixedExpensesList, variableCategories, expenseHistory);
     },
     [fixedExpensesList, variableCategories, expenseHistory, persist]
+  );
+
+  const updateSavingsProfile = useCallback(
+    async (profile: SavingsProfile) => {
+      const updatedBudget = withUpdatedBudget({
+        budget,
+        totalFixed: totalFixedExpenses,
+        totalVariable: totalEstimatedVariable,
+        profile,
+      });
+      setBudget(updatedBudget);
+      await persist(updatedBudget, fixedExpensesList, variableCategories, expenseHistory);
+    },
+    [budget, totalFixedExpenses, totalEstimatedVariable, fixedExpensesList, variableCategories, expenseHistory, persist]
   );
 
   const updateItem = useCallback(
@@ -103,13 +184,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const updatedList = [...fixedExpensesList, newItem];
       const activeList = updatedList.filter((i) => isChargeActiveInMonth(i));
       const totalFixed = Math.round(activeList.reduce((sum, i) => sum + i.amount, 0) * 100) / 100;
-      const updatedBudget = { ...budget, fixedExpenses: totalFixed };
+      const updatedBudget = withUpdatedBudget({
+        budget,
+        totalFixed,
+        totalVariable: totalEstimatedVariable,
+        profile: savingsProfile,
+      });
 
       setFixedExpensesList(updatedList);
       setBudget(updatedBudget);
       await persist(updatedBudget, updatedList, variableCategories, expenseHistory);
     },
-    [fixedExpensesList, budget, variableCategories, expenseHistory, persist]
+    [fixedExpensesList, budget, totalEstimatedVariable, savingsProfile, variableCategories, expenseHistory, persist]
   );
 
   const updateFixedExpense = useCallback(
@@ -117,13 +203,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const updatedList = fixedExpensesList.map((i) => (i.id === item.id ? item : i));
       const activeList = updatedList.filter((i) => isChargeActiveInMonth(i));
       const totalFixed = Math.round(activeList.reduce((sum, i) => sum + i.amount, 0) * 100) / 100;
-      const updatedBudget = { ...budget, fixedExpenses: totalFixed };
+      const updatedBudget = withUpdatedBudget({
+        budget,
+        totalFixed,
+        totalVariable: totalEstimatedVariable,
+        profile: savingsProfile,
+      });
 
       setFixedExpensesList(updatedList);
       setBudget(updatedBudget);
       await persist(updatedBudget, updatedList, variableCategories, expenseHistory);
     },
-    [fixedExpensesList, budget, variableCategories, expenseHistory, persist]
+    [fixedExpensesList, budget, totalEstimatedVariable, savingsProfile, variableCategories, expenseHistory, persist]
   );
 
   const deleteFixedExpense = useCallback(
@@ -131,13 +222,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const updatedList = fixedExpensesList.filter((i) => i.id !== id);
       const activeList = updatedList.filter((i) => isChargeActiveInMonth(i));
       const totalFixed = Math.round(activeList.reduce((sum, i) => sum + i.amount, 0) * 100) / 100;
-      const updatedBudget = { ...budget, fixedExpenses: totalFixed };
+      const updatedBudget = withUpdatedBudget({
+        budget,
+        totalFixed,
+        totalVariable: totalEstimatedVariable,
+        profile: savingsProfile,
+      });
 
       setFixedExpensesList(updatedList);
       setBudget(updatedBudget);
       await persist(updatedBudget, updatedList, variableCategories, expenseHistory);
     },
-    [fixedExpensesList, budget, variableCategories, expenseHistory, persist]
+    [fixedExpensesList, budget, totalEstimatedVariable, savingsProfile, variableCategories, expenseHistory, persist]
   );
 
   const toggleFixedExpensePaid = useCallback(
@@ -166,13 +262,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       });
       const activeList = updatedList.filter((i) => isChargeActiveInMonth(i));
       const totalFixed = Math.round(activeList.reduce((sum, i) => sum + i.amount, 0) * 100) / 100;
-      const updatedBudget = { ...budget, fixedExpenses: totalFixed };
+      const updatedBudget = withUpdatedBudget({
+        budget,
+        totalFixed,
+        totalVariable: totalEstimatedVariable,
+        profile: savingsProfile,
+      });
 
       setFixedExpensesList(updatedList);
       setBudget(updatedBudget);
       await persist(updatedBudget, updatedList, variableCategories, expenseHistory);
     },
-    [fixedExpensesList, budget, variableCategories, expenseHistory, persist]
+    [fixedExpensesList, budget, totalEstimatedVariable, savingsProfile, variableCategories, expenseHistory, persist]
   );
 
   // Gestion des charges variables
@@ -190,10 +291,19 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         id: budgetStorageService.generateId(),
       };
       const updated = [...variableCategories, newCat];
+      const nextTotalVariable = updated.reduce((acc, cat) => acc + cat.estimatedBudget, 0);
+      const updatedBudget = withUpdatedBudget({
+        budget,
+        totalFixed: totalFixedExpenses,
+        totalVariable: nextTotalVariable,
+        profile: savingsProfile,
+      });
+
       setVariableCategories(updated);
-      await persist(budget, fixedExpensesList, updated, expenseHistory);
+      setBudget(updatedBudget);
+      await persist(updatedBudget, fixedExpensesList, updated, expenseHistory);
     },
-    [variableCategories, budget, fixedExpensesList, expenseHistory, persist]
+    [variableCategories, budget, totalFixedExpenses, savingsProfile, fixedExpensesList, expenseHistory, persist]
   );
 
   const updateVariableCategory = useCallback(
@@ -210,19 +320,37 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       };
 
       const updated = variableCategories.map((c) => (c.id === category.id ? updatedCat : c));
+      const nextTotalVariable = updated.reduce((acc, cat) => acc + cat.estimatedBudget, 0);
+      const updatedBudget = withUpdatedBudget({
+        budget,
+        totalFixed: totalFixedExpenses,
+        totalVariable: nextTotalVariable,
+        profile: savingsProfile,
+      });
+
       setVariableCategories(updated);
-      await persist(budget, fixedExpensesList, updated, expenseHistory);
+      setBudget(updatedBudget);
+      await persist(updatedBudget, fixedExpensesList, updated, expenseHistory);
     },
-    [variableCategories, budget, fixedExpensesList, expenseHistory, persist]
+    [variableCategories, budget, totalFixedExpenses, savingsProfile, fixedExpensesList, expenseHistory, persist]
   );
 
   const deleteVariableCategory = useCallback(
     async (id: string) => {
       const updated = variableCategories.filter((c) => c.id !== id);
+      const nextTotalVariable = updated.reduce((acc, cat) => acc + cat.estimatedBudget, 0);
+      const updatedBudget = withUpdatedBudget({
+        budget,
+        totalFixed: totalFixedExpenses,
+        totalVariable: nextTotalVariable,
+        profile: savingsProfile,
+      });
+
       setVariableCategories(updated);
-      await persist(budget, fixedExpensesList, updated, expenseHistory);
+      setBudget(updatedBudget);
+      await persist(updatedBudget, fixedExpensesList, updated, expenseHistory);
     },
-    [variableCategories, budget, fixedExpensesList, expenseHistory, persist]
+    [variableCategories, budget, totalFixedExpenses, savingsProfile, fixedExpensesList, expenseHistory, persist]
   );
 
   const addExpenseToCategory = useCallback(
@@ -255,30 +383,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     await persist(budget, resetFixed, resetVar, []);
   }, [fixedExpensesList, variableCategories, budget, persist]);
 
-  // Métriques calculées dynamiques (filtrant automatiquement les charges inactives, différées ou soldées)
-  const totalBalance = budget.checkingAccount + budget.savingsAccount;
-  const activeFixedExpenses = fixedExpensesList.filter((item) => isChargeActiveInMonth(item));
-  const totalFixedExpenses =
-    fixedExpensesList.length > 0
-      ? Math.round(activeFixedExpenses.reduce((acc, item) => acc + item.amount, 0) * 100) / 100
-      : (budget.fixedExpenses ?? 0);
-  const totalPaidFixedExpenses = activeFixedExpenses
-    .filter((item) => item.isPaid)
-    .reduce((acc, item) => acc + item.amount, 0);
-  const totalRemainingFixedExpenses = totalFixedExpenses - totalPaidFixedExpenses;
-
-  const remainingAllowance = budget.income - totalFixedExpenses;
-
-  const totalEstimatedVariable = variableCategories.reduce((acc, cat) => acc + cat.estimatedBudget, 0);
-  const totalSpentVariable = variableCategories.reduce((acc, cat) => acc + cat.spent, 0);
-
-  const projectedSavings = remainingAllowance - totalEstimatedVariable;
-  const actualRemainingAllowance = remainingAllowance - totalSpentVariable;
-
-  const fixedExpenseRatio = budget.income > 0 ? (totalFixedExpenses / budget.income) * 100 : 0;
-  const variableExpenseRatio = budget.income > 0 ? (totalEstimatedVariable / budget.income) * 100 : 0;
-  const savingsCapacityRatio = budget.income > 0 ? Math.max(0, (projectedSavings / budget.income) * 100) : 0;
-
   const restoreState = useCallback(async (newState: PersistedBudgetState) => {
     await budgetStorageService.saveState(newState);
     setBudget(newState.budget);
@@ -289,7 +393,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
   const contextValue = useMemo<BudgetContextType>(
     () => ({
-      budget: { ...budget, fixedExpenses: totalFixedExpenses },
+      budget: {
+        ...budget,
+        fixedExpenses: totalFixedExpenses,
+        savingsProfile,
+        savingsAccount: derivedSavings,
+        checkingAccount: derivedChecking,
+      },
       fixedExpensesList,
       variableCategories,
       expenseHistory,
@@ -306,7 +416,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       fixedExpenseRatio,
       variableExpenseRatio,
       savingsCapacityRatio,
+      savingsProfile,
       saveBudget,
+      updateSavingsProfile,
       updateItem,
       addFixedExpense,
       updateFixedExpense,
@@ -325,6 +437,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     [
       budget,
       totalFixedExpenses,
+      savingsProfile,
+      derivedSavings,
+      derivedChecking,
       fixedExpensesList,
       variableCategories,
       expenseHistory,
@@ -341,6 +456,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       variableExpenseRatio,
       savingsCapacityRatio,
       saveBudget,
+      updateSavingsProfile,
       updateItem,
       addFixedExpense,
       updateFixedExpense,
