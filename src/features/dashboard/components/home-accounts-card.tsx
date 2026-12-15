@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
-import { colors } from '@/theme/colors';
+import { colors, allocationColors } from '@/theme/colors';
 import { DEFAULT_SAVINGS_PROFILE, SAVINGS_PROFILES } from '@/constants/breakdown';
 import { SavingsProfile } from '@/types';
 
@@ -78,7 +78,10 @@ export function HomeAccountsCard({
             <View className="gap-0.5 pt-1 border-t border-slate-100">
               <View className="flex-row items-center justify-between gap-1">
                 <View className="flex-row items-center gap-1 flex-1 min-w-0">
-                  <View className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                  <View
+                    style={{ backgroundColor: allocationColors.variable }}
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                  />
                   <Text className="text-[10px] font-medium text-slate-500" numberOfLines={1}>
                     Variables
                   </Text>
@@ -89,7 +92,10 @@ export function HomeAccountsCard({
               </View>
               <View className="flex-row items-center justify-between gap-1">
                 <View className="flex-row items-center gap-1 flex-1 min-w-0">
-                  <View className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
+                  <View
+                    style={{ backgroundColor: allocationColors.leisure }}
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                  />
                   <Text className="text-[10px] font-medium text-slate-500" numberOfLines={1}>
                     Loisirs
                   </Text>

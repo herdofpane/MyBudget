@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
 import { Badge } from '@/components/ui/badge';
-import { colors } from '@/theme/colors';
+import { colors, allocationColors } from '@/theme/colors';
 
 interface HomeBalanceCardProps {
   resteAVivreFormatted: string;
@@ -89,44 +89,47 @@ export function HomeBalanceCard({
           <View className="h-1.5 w-full bg-slate-100 rounded-full flex-row overflow-hidden p-0.5 gap-0.5">
             {fixedPercent > 0 && (
               <View
-                style={{ width: `${fixedPercent}%` }}
-                className="h-full bg-indigo-500 rounded-full"
-              />
-            )}
-            {epargnePercent > 0 && (
-              <View
-                style={{ width: `${epargnePercent}%` }}
-                className="h-full bg-emerald-500 rounded-full"
+                style={{ width: `${fixedPercent}%`, backgroundColor: allocationColors.fixed }}
+                className="h-full rounded-full"
               />
             )}
             {hasCheckingSplit ? (
               <>
                 {variablePercent > 0 && (
                   <View
-                    style={{ width: `${variablePercent}%` }}
-                    className="h-full bg-amber-500 rounded-full"
+                    style={{ width: `${variablePercent}%`, backgroundColor: allocationColors.variable }}
+                    className="h-full rounded-full"
                   />
                 )}
                 {leisurePercent > 0 && (
                   <View
-                    style={{ width: `${leisurePercent}%` }}
-                    className="h-full bg-teal-400 rounded-full"
+                    style={{ width: `${leisurePercent}%`, backgroundColor: allocationColors.leisure }}
+                    className="h-full rounded-full"
                   />
                 )}
               </>
             ) : (
               livingPercent > 0 && (
                 <View
-                  style={{ width: `${livingPercent}%` }}
-                  className="h-full bg-teal-400 rounded-full"
+                  style={{ width: `${livingPercent}%`, backgroundColor: allocationColors.leisure }}
+                  className="h-full rounded-full"
                 />
               )
+            )}
+            {epargnePercent > 0 && (
+              <View
+                style={{ width: `${epargnePercent}%`, backgroundColor: allocationColors.savings }}
+                className="h-full rounded-full"
+              />
             )}
           </View>
 
           <View className="flex-row justify-between items-center flex-wrap gap-x-2 gap-y-0.5 px-0.5 min-w-0">
             <View className="flex-row items-center gap-1">
-              <View className="w-1.5 h-1.5 rounded-full bg-indigo-500" />
+              <View
+                style={{ backgroundColor: allocationColors.fixed }}
+                className="w-1.5 h-1.5 rounded-full"
+              />
               <Text className="text-[9px] text-slate-500 font-semibold">
                 Fixes {fixedPercent}%
               </Text>
@@ -134,13 +137,19 @@ export function HomeBalanceCard({
             {hasCheckingSplit ? (
               <>
                 <View className="flex-row items-center gap-1">
-                  <View className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                  <View
+                    style={{ backgroundColor: allocationColors.variable }}
+                    className="w-1.5 h-1.5 rounded-full"
+                  />
                   <Text className="text-[9px] text-slate-500 font-semibold">
                     Variables {variablePercent}%
                   </Text>
                 </View>
                 <View className="flex-row items-center gap-1">
-                  <View className="w-1.5 h-1.5 rounded-full bg-teal-400" />
+                  <View
+                    style={{ backgroundColor: allocationColors.leisure }}
+                    className="w-1.5 h-1.5 rounded-full"
+                  />
                   <Text className="text-[9px] text-slate-500 font-semibold">
                     Loisirs {leisurePercent}%
                   </Text>
@@ -148,14 +157,20 @@ export function HomeBalanceCard({
               </>
             ) : (
               <View className="flex-row items-center gap-1">
-                <View className="w-1.5 h-1.5 rounded-full bg-teal-400" />
+                <View
+                  style={{ backgroundColor: allocationColors.leisure }}
+                  className="w-1.5 h-1.5 rounded-full"
+                />
                 <Text className="text-[9px] text-slate-500 font-semibold">
                   Vie {livingPercent}%
                 </Text>
               </View>
             )}
             <View className="flex-row items-center gap-1">
-              <View className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              <View
+                style={{ backgroundColor: allocationColors.savings }}
+                className="w-1.5 h-1.5 rounded-full"
+              />
               <Text className="text-[9px] text-slate-500 font-semibold">
                 Épargne {epargnePercent}%
               </Text>

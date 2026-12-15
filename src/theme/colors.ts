@@ -16,4 +16,11 @@ export const colors = {
   border: '#E2E8F0',
 } as const;
 
+export const allocationColors = {
+  fixed: '#6366F1',     // Indigo (Charges fixes)
+  variable: '#F59E0B',  // Ambre (Charges variables)
+  leisure: '#0EA5E9',   // Bleu azur (Loisirs)
+  savings: '#10B981',   // Émeraude (Épargne)
+} as const;
+
 export type KlyroColors = typeof colors;

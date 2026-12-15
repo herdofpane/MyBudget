@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { colors } from '@/theme/colors';
+import { colors, allocationColors } from '@/theme/colors';
 import { formatEuro, formatEuroRound, formatPercent } from '@/constants/formatters';
 import {
   computeCheckingSplit,
@@ -97,7 +97,10 @@ export function SimulationSummaryCard({
           <View className="gap-0.5 pt-1 border-t border-emerald-200/70">
             <View className="flex-row items-center justify-between gap-1">
               <View className="flex-row items-center gap-1 flex-1 min-w-0">
-                <View className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
+                <View
+                  style={{ backgroundColor: allocationColors.variable }}
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                />
                 <Text className="text-[9px] text-emerald-800 font-medium" numberOfLines={1}>
                   Variables
                 </Text>
@@ -108,7 +111,10 @@ export function SimulationSummaryCard({
             </View>
             <View className="flex-row items-center justify-between gap-1">
               <View className="flex-row items-center gap-1 flex-1 min-w-0">
-                <View className="w-1.5 h-1.5 rounded-full bg-teal-500 shrink-0" />
+                <View
+                  style={{ backgroundColor: allocationColors.leisure }}
+                  className="w-1.5 h-1.5 rounded-full shrink-0"
+                />
                 <Text className="text-[9px] text-emerald-800 font-medium" numberOfLines={1}>
                   Loisirs
                 </Text>
